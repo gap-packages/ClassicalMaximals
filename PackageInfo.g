@@ -102,7 +102,7 @@ PackageDoc := rec(
 ),
 
 Dependencies := rec(
-  GAP := ">= 4.15",
+  GAP := ">= 4.16",
   NeededOtherPackages := [
       ["Forms", "1.2.12"],
       ["recog", "1.5.0"],
