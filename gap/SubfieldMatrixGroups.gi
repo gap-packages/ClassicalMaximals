@@ -381,16 +381,18 @@ function (epsilon, d, p, e, f, epsilon_0)
 
     q0 := p ^ f;
 
+    # The standard forms over GF(q0) and GF(p ^ e) differ for epsilon_0 = -1,
+    # and need not agree in the other cases.
+    field := GF(p ^ e);
+
     if IsOddInt(d) then
         if r = 2 then
-            return ConjugateToStandardForm(SO(0, d, q0), "O", GF(q0));
+            result := ConjugateToStandardForm(SO(0, d, q0), "O", GF(q0));
         else
-            return Omega(0, d, q0);
+            result := Omega(0, d, q0);
         fi;
+        return ConjugateToStandardForm(result, "O", field);
     fi;
-
-    # The standard forms over GF(q0) and GF(p ^ e) differ for epsilon_0 = -1.
-    field := GF(p ^ e);
 
     if IsEvenInt(p) or r <> 2 then
         if epsilon = 1 then
