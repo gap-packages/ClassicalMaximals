@@ -40,14 +40,21 @@ jobs:
       - uses: gap-actions/build-pkg@v3
         with:
           extra-pkgs: orb
+      # coverage costs about a third more run time, so collect it only once
       - uses: gap-actions/run-pkg-tests@v4
         with:
           testfile: tst/testall.g
+          coverage: ${{ matrix.gap-version == 'latest' }}
+      # without autoloaded packages; the quick tests suffice to catch a missing
+      # dependency
       - uses: gap-actions/run-pkg-tests@v4
         with:
-          testfile: tst/testall.g
+          testfile: tst/testquick.g
           mode: onlyneeded
+          coverage: false
       - uses: gap-actions/process-coverage@v3
+        if: ${{ matrix.gap-version == 'latest' }}
       - uses: codecov/codecov-action@v6
+        if: ${{ matrix.gap-version == 'latest' }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
