@@ -1,5 +1,12 @@
 This file describes changes in the ClassicalMaximals package.
 
+## 1.3 (2026-12-10)
+
+  - Require GAP 4.16, as `recog` does (#209)
+  - The constructions of orthogonal subgroups no longer assume a
+    particular invariant form of `Omega(e, n, q)` and work with
+    whichever form GAP stores in it (#208)
+
 ## 1.2 (2026-11-27)
 
   - Classes C1-C8 now work in all dimensions, following the tables
