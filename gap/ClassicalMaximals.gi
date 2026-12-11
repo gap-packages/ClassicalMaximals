@@ -68,6 +68,24 @@ function(S, C, r)
     return Concatenation([S], List([1..r - 1], i -> CM_ConjugateWithForms(S, C ^ i)));
 end);
 
+# Options that only the C9 constructions read; C1-C8 would silently return
+# their ordinary maximal subgroups instead.
+BindGlobal("CM_C9OnlyOptions", ["novelties", "special", "general", "normaliser"]);
+
+BindGlobal("CM_CheckC9OnlyOptions",
+function(opts)
+    local name;
+
+    if IsSubset([9], opts.classes) then
+        return;
+    fi;
+    for name in CM_C9OnlyOptions do
+        if IsBound(opts.(name)) and opts.(name) then
+            ErrorNoReturn("option <", name, "> is implemented only for class C9");
+        fi;
+    od;
+end);
+
 InstallGlobalFunction(ClassicalMaximalsGeneric,
 function(type, n, q, opts...)
 
@@ -1238,6 +1256,7 @@ function(n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
+    CM_CheckC9OnlyOptions(opts);
 
     maximalSubgroups := [];
 
@@ -2478,6 +2497,7 @@ function(n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
+    CM_CheckC9OnlyOptions(opts);
 
     if n < 3 then
         Error("<n> must be at least 3 in case 'U' since",
@@ -3400,6 +3420,7 @@ function(n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
+    CM_CheckC9OnlyOptions(opts);
 
     if n < 4 then
         Error("<n> must be at least 4 in case 'S' since",
@@ -5353,6 +5374,7 @@ function(epsilon, n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
+    CM_CheckC9OnlyOptions(opts);
 
     if epsilon = 0 and IsEvenInt(n) then
         ErrorNoReturn("Degree must be odd for type 'O'");
