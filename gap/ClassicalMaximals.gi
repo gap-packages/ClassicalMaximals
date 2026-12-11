@@ -2276,9 +2276,9 @@ function(n, q, opts...)
             S := ModularReductionOfIntegralLattice(LR, q * q, opts);
             if not general and not normaliser then
                 if p mod 28 in [5, 13, 17] then
-                    size := 2 * 443520;
+                    size := Gcd(q + 1, 10) * 443520;
                 else
-                    size := 2 * 443520 * 2;
+                    size := Gcd(q + 1, 10) * 887040;
                 fi;
                 SetSize(S[1], size);
                 SetSize(S[2], size);
