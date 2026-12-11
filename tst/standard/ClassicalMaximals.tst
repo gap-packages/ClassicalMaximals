@@ -562,6 +562,14 @@ gap> NrCheckedMaximals("U", 4, 27, [5]);
 7
 
 #
+# C2 subgroups of SU(n, 2): GU(2, 2) = GU(1, 2) wr S(2), so GU(2, 2) wr S(n/2)
+# lies in GU(1, 2) wr S(n), while GU(n/2, 2) wr S(2) is maximal
+gap> SortedList(List(ClassicalMaximalsGeneric("U", 8, 2, [2]), Size));
+[ 88179840, 1974067200, 4031078400 ]
+gap> SortedList(List(ClassicalMaximalsGeneric("U", 10, 2, [2]), Size));
+[ 71425670400, 516984510873600, 1123800160665600 ]
+
+#
 gap> NrCheckedMaximals("S", 4, 3);
 5
 gap> NrCheckedMaximals("S", 4, 4);

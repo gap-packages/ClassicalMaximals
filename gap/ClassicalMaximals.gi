@@ -1416,9 +1416,10 @@ function(n, q, opts...)
  
     divisorListOfn := List(DivisorsInt(n));
     Remove(divisorListOfn, 1);
-    # Cf. Proposition 2.3.6 in [BHR13]
-    if q = 2 and 2 in divisorListOfn then
-        RemoveSet(divisorListOfn, 2);
+    # Cf. Proposition 2.3.6 in [BHR13]: GU(2, 2) = GU(1, 2) wr S(2), so
+    # GU(2, 2) wr S(n / 2) lies in GU(1, 2) wr S(n)
+    if q = 2 and IsEvenInt(n) then
+        RemoveSet(divisorListOfn, n / 2);
     fi;
 
     # type GU(m, q) Wr Sym(t) subgroups 
