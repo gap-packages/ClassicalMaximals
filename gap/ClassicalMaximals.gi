@@ -1416,9 +1416,10 @@ function(n, q, opts...)
  
     divisorListOfn := List(DivisorsInt(n));
     Remove(divisorListOfn, 1);
-    # Cf. Proposition 2.3.6 in [BHR13]
-    if q = 2 and 2 in divisorListOfn then
-        RemoveSet(divisorListOfn, 2);
+    # Cf. Proposition 2.3.6 in [BHR13]: GU(2, 2) = GU(1, 2) wr S(2), so
+    # GU(2, 2) wr S(n / 2) lies in GU(1, 2) wr S(n)
+    if q = 2 and IsEvenInt(n) then
+        RemoveSet(divisorListOfn, n / 2);
     fi;
 
     # type GU(m, q) Wr Sym(t) subgroups 
@@ -2178,7 +2179,8 @@ function(n, q, opts...)
             elif q mod 3 = 1 then
                 size := SizePSL(3, q^2) * 6;
             elif q mod 9 = 8 then
-                size := SizeSL(3, q^2) * 2;
+                # the scalars of order 9 contain the centre of SL(3, q^2)
+                size := 9 * SizePSL(3, q^2) * 2;
             elif q mod 9 in [2, 5] then
                 size := SizeSL(3, q^2) * 6;
             fi;
@@ -2274,9 +2276,9 @@ function(n, q, opts...)
             S := ModularReductionOfIntegralLattice(LR, q * q, opts);
             if not general and not normaliser then
                 if p mod 28 in [5, 13, 17] then
-                    size := 2 * 443520;
+                    size := Gcd(q + 1, 10) * 443520;
                 else
-                    size := 2 * 443520 * 2;
+                    size := Gcd(q + 1, 10) * 887040;
                 fi;
                 SetSize(S[1], size);
                 SetSize(S[2], size);
