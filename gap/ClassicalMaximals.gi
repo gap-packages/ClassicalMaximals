@@ -2179,7 +2179,8 @@ function(n, q, opts...)
             elif q mod 3 = 1 then
                 size := SizePSL(3, q^2) * 6;
             elif q mod 9 = 8 then
-                size := SizeSL(3, q^2) * 2;
+                # the scalars of order 9 contain the centre of SL(3, q^2)
+                size := 9 * SizePSL(3, q^2) * 2;
             elif q mod 9 in [2, 5] then
                 size := SizeSL(3, q^2) * 6;
             fi;
