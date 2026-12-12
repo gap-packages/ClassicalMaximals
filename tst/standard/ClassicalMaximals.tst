@@ -1222,9 +1222,20 @@ gap> NrCheckedOvergroupMaximals("O+", 6, 5, rec(classes := [1..8], general := tr
 gap> NrCheckedOvergroupMaximals("O-", 8, 3, rec(classes := [1..8], normaliser := true), true);
 10
 
+# error in magma: with general for q even, where GO = SO, it returns the
+# stabilizer Sp(2, 4) of a nonsingular vector in Omega, of order 60, in place
+# of that in GO, of order 120, since NSPointStabOmega has no option general
+gap> List(ClassicalMaximalsGeneric("O-", 4, 4, rec(classes := [1], general := true)), Size);
+[ 480, 60, 120 ]
+
 # Novelties of types O, O+ and O-, classes C1-C8
 gap> List(ClassicalMaximalsGeneric("O", 3, 11, rec(classes := [1..8], novelties := true)), Size);  # D_10; A_4 < S_4 < PGL(2, 11)
 [ 10, 12 ]
+
+# error in magma, which returns S_4 < PGL(2, 11) < Omega(3, 121); it is no
+# novelty, Table 8.7 of [BHR13] requires q = p
+gap> ClassicalMaximalsGeneric("O", 3, 121, rec(classes := [1..8], novelties := true));
+[  ]
 gap> List(ClassicalMaximalsGeneric("O-", 4, 3, rec(classes := [1..8], novelties := true)), Size);
 [ 8, 10 ]
 gap> List(ClassicalMaximalsGeneric("O+", 6, 3, rec(classes := [1..8], novelties := true)), Size);
@@ -1234,8 +1245,8 @@ gap> List(ClassicalMaximalsGeneric("O+", 10, 3, rec(classes := [1..8], novelties
 gap> Length(ClassicalMaximalsGeneric("O+", 16, 3, rec(classes := [1..8], novelties := true)));  # Table 3.5.H of [KL90]
 5
 
-# Omega+(8, q), Table 8.50 of [BHR13], which unlike Magma has no
-# (Omega+(2, 2) x GL(3, 2)).2
+# Omega+(8, q), Table 8.50 of [BHR13]; error in magma, which also returns
+# (Omega+(2, 2) x GL(3, 2)).2 of order 336, a novelty only for q >= 3
 gap> SortedList(List(ClassicalMaximalsGeneric("O+", 8, 2, rec(classes := [1..8], novelties := true)), Size));
 [ 400, 3888, 12096, 12288, 86016, 86016, 86016 ]
 gap> Length(ClassicalMaximalsGeneric("O+", 8, 3, rec(classes := [1..8], novelties := true)));
