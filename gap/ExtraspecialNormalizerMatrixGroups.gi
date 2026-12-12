@@ -679,8 +679,32 @@ function(m, q)
     return MatrixGroupWithSize(F, generators, size);
 end);
 
+# With <overgroup> "general" or "normaliser" (see CM_OvergroupArgument),
+# return the normaliser in GL(r ^ m, q) instead.
 BindGlobal("ExtraspecialNormalizerInSL",
-function(r, m, q)
+function(r, m, q, overgroup...)
+    local gens, size;
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        # Z(GL) o R . Out with Out = Sp(2m, r), resp. O^-(2m, 2) for R = Q8,
+        # where the extraspecial or symplectic-type R has r ^ (2m) elements
+        # modulo its centre
+        if IsOddInt(r) then
+            gens := OddExtraspecialNormalizerInGL(r, m, q, "L");
+            size := SizeSp(2 * m, r);
+        elif m >= 2 then
+            gens := SymplecticTypeNormalizerInGL(m, q, "L");
+            size := SizeSp(2 * m, 2);
+        else
+            gens := Extraspecial2MinusTypeNormalizerInGL(m, q, "L");
+            size := Size(GO(-1, 2 * m, 2));
+        fi;
+        size := (q - 1) * r ^ (2 * m) * size;
+        return MatrixGroupWithSize(GF(q),
+                                   Concatenation(gens.listOfXi, gens.listOfYi,
+                                                 gens.listOfUi, gens.listOfVi,
+                                                 gens.listOfWi, [gens.generatingScalar]),
+                                   size);
+    fi;
     if IsOddInt(r) then
         return OddExtraspecialNormalizerInSL(r, m, q, "L");
     elif m >= 2 then

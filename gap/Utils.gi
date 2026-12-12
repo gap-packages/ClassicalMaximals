@@ -739,3 +739,14 @@ InstallGlobalFunction("CM_InOmega",
 function(g, d, q, sign)
     return IsOne(FancySpinorNorm(InvariantBilinearForm(Omega(sign, d, q)).matrix, GF(q), g));
 end);
+
+# The constructions take an optional last argument <overgroup>: one of
+# "special", "general", "normaliser" (see CM_OvergroupIndex) or fail. Return
+# it from the list of optional arguments, or fail if it is absent.
+BindGlobal("CM_OvergroupArgument",
+function(optional)
+    if IsEmpty(optional) then
+        return fail;
+    fi;
+    return optional[1];
+end);

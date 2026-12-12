@@ -1,6 +1,8 @@
+# With <overgroup> "general" or "normaliser" (see CM_OvergroupArgument),
+# return the normaliser CSp(d, q) in GL(d, q) instead.
 # Construction as in Proposition 11.1 of [HR05]
 BindGlobal("SymplecticNormalizerInSL",
-function(d, q)
+function(d, q, overgroup...)
     local F, zeta, gcd, AandB, C, D, i, E, size, generators, standardForm;
     if IsOddInt(d) then
         ErrorNoReturn("<d> must be even");
@@ -18,13 +20,19 @@ function(d, q)
     # generates the center of SL(d, q)
     C := zeta ^ QuoInt(q - 1, gcd) * IdentityMat(d, F);
     generators := Concatenation(AandB, [C]);
+    # a similitude of the standard form with multiplier zeta
+    D := DiagonalMat(Concatenation(List([1..d / 2], i -> zeta),
+                                   List([1..d / 2], i -> zeta ^ 0)));
+
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        # |CSp(d, q) : Sp(d, q)| = q - 1 according to Table 1.3 of [BHR13]
+        return MatrixGroupWithSize(F, Concatenation(generators, [D]), SizeSp(d, q) * (q - 1));
+    fi;
 
     if IsEvenInt(q) or gcd / 2 = Gcd(q - 1, d / 2) then
         # Size according to Table 2.11 in [BHR13]
         size := gcd * SizePSp(d, q);
     else
-        D := DiagonalMat(Concatenation(List([1..d / 2], i -> zeta),
-                                       List([1..d / 2], i -> zeta ^ 0)));
         # solving the congruence d * i = d / 2 mod q - 1 for i
         i := (d / 2) / gcd * (d / gcd) ^ (-1) mod ((q - 1) / gcd);
         E := zeta ^ (-i) * D;
@@ -40,9 +48,11 @@ function(d, q)
     return MatrixGroupWithSize(F, generators, size);
 end);
 
+# With <overgroup> "general" or "normaliser" (see CM_OvergroupArgument),
+# return the normaliser GU(d, q0) Z(GL(d, q)) in GL(d, q) instead.
 # Construction as in Proposition 11.3 of [HR05]
 BindGlobal("UnitaryNormalizerInSL",
-function(d, q)
+function(d, q, overgroup...)
     local F, qFactorization, e, p, q0, zeta, C, g, c, SUWithIdentityForm, 
         SUGens, gens, D, zetaId, solution, size;
     qFactorization := PrimePowersInt(q);
@@ -62,6 +72,12 @@ function(d, q)
     SUGens := GeneratorsOfGroup(SUWithIdentityForm);
 
     gens := Concatenation(SUGens, [C]);
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        # diag(zeta ^ (q0 - 1), 1, ..., 1) is in GU(d, q0) for the identity form
+        return MatrixGroupWithSize(F, Concatenation(gens, [GLMinusSL(d, q) ^ (q0 - 1),
+                                                           zeta * IdentityMat(d, F)]),
+                                   SizeSU(d, q0) * (q - 1));
+    fi;
     if not IsOne(c) then
         D := GLMinusSL(d, q) ^ (q0 - 1); # diagonal matrix [zeta^(q0 - 1), 1, ..., 1]
         zetaId := zeta * IdentityMat(d, F);
@@ -79,8 +95,10 @@ end);
 # Note, though, that the construction of the matrix W as in Proposition 8.4 of
 # [HR05] does not lead to correct results here - we provide our own construction
 # here instead.
+# With <overgroup> "general" or "normaliser" (see CM_OvergroupArgument),
+# return the normaliser CO(epsilon, d, q) in GL(d, q) instead.
 BindGlobal("OrthogonalNormalizerInSL",
-function(epsilon, d, q)
+function(epsilon, d, q, overgroup...)
     local F, generatingScalar, zeta, generatorsOfOrthogonalGroup, generators,
     i1, DEpsilon, EEpsilon, X, W, i2, k, size;
     if IsEvenInt(q) then
@@ -97,6 +115,18 @@ function(epsilon, d, q)
     # These are A_epsilon, B_epsilon and C in [HR05]
     generators := Concatenation(generatorsOfOrthogonalGroup.generatorsOfSO,
                                 [generatingScalar]);
+
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        # D is a reflection and E a similitude with multiplier zeta, or
+        # zeta * I for d odd, where CO = GO x Z(GL) / <-I>
+        Append(generators, [generatorsOfOrthogonalGroup.D, generatorsOfOrthogonalGroup.E]);
+        if IsOddInt(d) then
+            size := SizeSO(epsilon, d, q) * (q - 1);
+        else
+            size := 2 * SizeSO(epsilon, d, q) * (q - 1);
+        fi;
+        return MatrixGroupWithSize(F, generators, size);
+    fi;
     
     # We now construct an element W of determinant 1 in 
     # SL(d, q) - Z(SL(d, q)).SO(d, q) which has order 2 modulo 

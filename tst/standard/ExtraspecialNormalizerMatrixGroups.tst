@@ -8,6 +8,8 @@ gap> TestExtraspecialNormalizerInSL := function(r, m, q)
 >   G := ExtraspecialNormalizerInSL(r, m, q);
 >   CheckIsSubsetSL(r ^ m, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("L", r ^ m, q, "general", G,
+>                              ExtraspecialNormalizerInSL(r, m, q, "general"));
 > end;;
 gap> TestExtraspecialNormalizerInSL(5, 1, 11);
 gap> TestExtraspecialNormalizerInSL(3, 1, 7);

@@ -8,6 +8,8 @@ gap> TestSubfieldSL := function(n, p, e, f)
 >   G := SubfieldSL(n, p, e, f);
 >   CheckIsSubsetSL(n, p ^ e, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("L", n, p ^ e, "general", G,
+>                              SubfieldSL(n, p, e, f, "general"));
 > end;;
 gap> TestSubfieldSL(4, 2, 4, 2);
 gap> TestSubfieldSL(2, 3, 6, 2);

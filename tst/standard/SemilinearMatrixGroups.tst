@@ -6,6 +6,8 @@ gap> TestGammaLMeetSL := function(n, q, s)
 >   G := GammaLMeetSL(n, q, s);
 >   CheckIsSubsetSL(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("L", n, q, "general", G,
+>                              GammaLMeetSL(n, q, s, "general"));
 > end;;
 gap> TestGammaLMeetSL(4, 3, 2);
 gap> TestGammaLMeetSL(2, 2, 2);

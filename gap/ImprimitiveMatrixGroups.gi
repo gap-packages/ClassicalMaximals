@@ -3,9 +3,11 @@
 # where <C>F := GF(q)</C>, as a direct sum of vector spaces of equal
 # dimensions. Note that this means that <A>t</A> must be a divisor of <A>n</A>.
 # We demand that <A>t</A> be greater than 1.
+# With <overgroup> "general" or "normaliser" (see CM_OvergroupArgument),
+# return its normaliser GL(n / t, q) wr S_t in GL(n, q).
 # Construction as in Proposition 5.1 of [HR05]
-BindGlobal("ImprimitivesMeetSL", 
-function(n, q, t)
+BindGlobal("ImprimitivesMeetSL",
+function(n, q, t, overgroup...)
     local det, E, gens, i, newGen, newGens, wreathProduct, z, F, m, size;
     if t = 1 or (n mod t) <> 0 then
         ErrorNoReturn("<t> must be greater than 1 and a divisor of <n>");
@@ -35,6 +37,9 @@ function(n, q, t)
     Add(newGens, E);
     # Size according to Table 2.5 of [BHR13]
     size := SizeSL(n / t, q) ^ t * (q - 1) ^ (t - 1) * Factorial(t);
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        return MatrixGroupWithSize(F, Concatenation(newGens, [GLMinusSL(n, q)]), size * (q - 1));
+    fi;
     return MatrixGroupWithSize(F, newGens, size);
 end);
 
