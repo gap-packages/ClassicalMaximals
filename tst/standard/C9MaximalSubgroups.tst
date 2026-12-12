@@ -220,6 +220,14 @@ gap> Size(RecogniseGroup(G)) = SizeSL(2, 5 ^ 3) * 3 * 4;
 true
 gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
 
+# Two classes of the novelty 2.L2(7) < Sp(6, 9), each stabilised by delta
+# (Table 8.29 of [BHR13]), so their modules are not isomorphic
+gap> TestC9SubgroupsSymplecticGroupGeneric(6,9, rec(novelties:=true));
+gap> L := C9SubgroupsSymplecticGroupGeneric(6, 9, rec(novelties := true));;
+gap> MTX.IsomorphismModules(GModuleByMats([L[1].1, L[1].2], GF(9)),
+>                           GModuleByMats([L[2].1, L[2].2], GF(9)));
+fail
+
 # In characteristic 2, L2(11) and L2(13) fix a quadratic form, so they lie
 # in O-(12, q) and are not maximal in Sp(12, q).
 gap> List(C9SubgroupsSymplecticGroupGeneric(12, 2^2), Size);
