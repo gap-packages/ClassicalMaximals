@@ -212,6 +212,12 @@ gap> SetInfoLevel(InfoRecog, 0);
 gap> G := Last(C9SubgroupsSymplecticGroupGeneric(6, 9, rec(normaliser := true)));;
 gap> Size(RecogniseGroup(G)) = 5040 * 8 / 2;
 true
+gap> G := Last(C9SubgroupsSymplecticGroupGeneric(8, 5, rec(normaliser := true)));;
+gap> M := StandardForm("S", 8, 5);;
+gap> ForAll(GeneratorsOfGroup(G), g -> g * M * TransposedMat(g) in List(GF(5), x -> x * M));
+true
+gap> Size(RecogniseGroup(G)) = SizeSL(2, 5 ^ 3) * 3 * 4;
+true
 gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
 
 # In characteristic 2, L2(11) and L2(13) fix a quadratic form, so they lie
