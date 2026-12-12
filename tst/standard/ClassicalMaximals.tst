@@ -1210,6 +1210,31 @@ gap> NrCheckedOvergroupMaximals("O+", 6, 5, rec(classes := [1..8], general := tr
 gap> NrCheckedOvergroupMaximals("O-", 8, 3, rec(classes := [1..8], normaliser := true), true);
 10
 
+# Novelties of types O, O+ and O-, classes C1-C8
+gap> List(ClassicalMaximalsGeneric("O", 3, 11, rec(classes := [1..8], novelties := true)), Size);  # D_10; A_4 < S_4 < PGL(2, 11)
+[ 10, 12 ]
+gap> List(ClassicalMaximalsGeneric("O-", 4, 3, rec(classes := [1..8], novelties := true)), Size);
+[ 8, 10 ]
+gap> List(ClassicalMaximalsGeneric("O+", 6, 3, rec(classes := [1..8], novelties := true)), Size);
+[ 11664, 1152, 5616 ]
+gap> List(ClassicalMaximalsGeneric("O+", 10, 3, rec(classes := [1..8], novelties := true)), Size);
+[ 116040184865280, 39617438515200, 237783237120 ]
+gap> Length(ClassicalMaximalsGeneric("O+", 16, 3, rec(classes := [1..8], novelties := true)));  # Table 3.5.H of [KL90]
+5
+
+# Omega+(8, q), Table 8.50 of [BHR13], which unlike Magma has no
+# (Omega+(2, 2) x GL(3, 2)).2
+gap> SortedList(List(ClassicalMaximalsGeneric("O+", 8, 2, rec(classes := [1..8], novelties := true)), Size));
+[ 400, 3888, 12096, 12288, 86016, 86016, 86016 ]
+gap> Length(ClassicalMaximalsGeneric("O+", 8, 3, rec(classes := [1..8], novelties := true)));
+25
+gap> Length(ClassicalMaximalsGeneric("O+", 8, 3, rec(classes := [1..8], novelties := true, all := false)));
+13
+gap> NrCheckedOvergroupMaximals("O+", 8, 2, rec(classes := [1..8], novelties := true, normaliser := true), true);
+7
+gap> NrCheckedOvergroupMaximals("O+", 8, 3, rec(classes := [1..8], novelties := true, general := true), true);
+25
+
 #
 # Classes of maximal subgroups of Omega(n, q) are pairwise non-conjugate, and
 # their generators generate groups of the stored orders
