@@ -177,6 +177,17 @@ gap> CheckOmegaOvergroups("O+", 6, 4, OmegaIsotropicImprimitives, [6, 4]);
 gap> CheckOmegaOvergroups("O+", 6, 3, OmegaNonIsometricImprimitives, [1, 6, 3]);
 gap> CheckOmegaOvergroups("O-", 6, 5, OmegaNonIsometricImprimitives, [-1, 6, 5]);
 
+# Novelties of Omega+(8, q) under triality
+gap> TestOmegaPlus8Novelty := function(construction, q)
+>   local G;
+>   G := construction(q);
+>   CheckIsSubsetOmega(1, 8, q, G);
+>   CheckSize(G);
+>   CheckOmegaOvergroups("O+", 8, q, construction, [q]);
+> end;;
+gap> TestOmegaPlus8Novelty(OmegaPlus8ImprimitiveAGL32, 3);
+gap> TestOmegaPlus8Novelty(OmegaPlus8ImprimitiveAGL32, 5);
+
 #
 gap> SetInfoLevel(InfoOrb, oldOrbInfoLevel);
 gap> STOP_TEST("ImprimitiveMatrixGroups.tst", 0);

@@ -248,6 +248,24 @@ gap> CheckOmegaOvergroups("O-", 6, 4, OmegaStabilizerOfNonDegenerateSubspace, [-
 gap> CheckOmegaOvergroups("O+", 6, 4, OmegaStabilizerOfNonSingularVector, [1, 6, 4]);
 gap> CheckOmegaOvergroups("O-", 6, 2, OmegaStabilizerOfNonSingularVector, [-1, 6, 2]);
 
+# Novelties of Omega+(8, q) under triality
+gap> TestOmegaPlus8Novelty := function(construction, q)
+>   local G;
+>   G := construction(q);
+>   CheckIsSubsetOmega(1, 8, q, G);
+>   CheckSize(G);
+>   CheckOmegaOvergroups("O+", 8, q, construction, [q]);
+> end;;
+gap> TestOmegaPlus8Novelty(OmegaPlus8StabilizerOfIsotropicPointInPlane, 2);
+gap> TestOmegaPlus8Novelty(OmegaPlus8StabilizerOfIsotropicPointInPlane, 3);
+gap> TestOmegaPlus8Novelty(OmegaPlus8StabilizerOfIsotropicPointInSolid, 2);
+gap> TestOmegaPlus8Novelty(OmegaPlus8StabilizerOfIsotropicPointInSolid, 3);
+gap> TestOmegaPlus8Novelty(OmegaPlus8G2, 2);
+gap> TestOmegaPlus8Novelty(OmegaPlus8G2, 3);
+gap> TestOmegaPlus8Novelty(OmegaPlus8G2, 4);
+gap> TestOmegaPlus8Novelty(OmegaPlus8StabilizerOfPlusLineAndPlanes, 3);
+gap> TestOmegaPlus8Novelty(OmegaPlus8StabilizerOfPlusLineAndPlanes, 4);
+
 #
 gap> SetInfoLevel(InfoOrb, oldOrbInfoLevel);
 gap> STOP_TEST("ReducibleMatrixGroups.tst", 0);

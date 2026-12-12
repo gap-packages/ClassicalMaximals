@@ -716,3 +716,28 @@ function(epsilon, d, q, overgroup...)
 
     return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
+
+# 2^4.2^6.L_3(2) < 2^7.A_8 < Omega+(8, q) for q = p odd, a novelty maximal
+# only in extensions by triality, cf. Table 8.50 of [BHR13]: the monomial
+# matrices whose permutations form AGL(3, 2). With <overgroup> "special",
+# "general" or "normaliser" (see CM_OvergroupArgument), return its normaliser
+# in SO, GO or CO instead.
+# Magma's KlLine51
+BindGlobal("OmegaPlus8ImprimitiveAGL32",
+function(q, overgroup...)
+    local field, one, permutations, isometries;
+
+    if not IsPrimeInt(q) or q = 2 then
+        ErrorNoReturn("<q> must be an odd prime");
+    fi;
+
+    field := GF(q);
+    one := One(field);
+    permutations := Group((1, 2, 6, 8, 3, 5, 4), (2, 6, 8, 7, 4, 5, 3));
+    isometries := List(GeneratorsOfGroup(permutations), g -> PermutationMat(g, 8, field));
+    Add(isometries, DiagonalMat(Concatenation([-one], ListWithIdenticalEntries(7, one))));
+
+    return CM_OrthogonalSubgroupOfIsometries(1, 8, q, IdentityMat(8, field) / 2, isometries,
+                                              2 ^ 8 * Size(permutations), fail,
+                                              CM_OvergroupArgument(overgroup));
+end);

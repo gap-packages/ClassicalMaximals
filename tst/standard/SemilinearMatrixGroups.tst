@@ -140,5 +140,18 @@ gap> CheckOmegaOvergroups("O-", 8, 2, OrthogonalSemilinearOmega, [-1, -1, 8, 2])
 gap> CheckOmegaOvergroups("O+", 6, 5, OrthogonalSemilinearOmega, [1, 0, 6, 5]);
 gap> CheckOmegaOvergroups("O-", 6, 3, OrthogonalSemilinearOmega, [-1, 0, 6, 3]);
 
+# Novelties of Omega+(8, q) under triality
+gap> TestOmegaPlus8Novelty := function(construction, q)
+>   local G;
+>   G := construction(q);
+>   CheckIsSubsetOmega(1, 8, q, G);
+>   CheckSize(G);
+>   CheckOmegaOvergroups("O+", 8, q, construction, [q]);
+> end;;
+gap> TestOmegaPlus8Novelty(OmegaPlus8StabilizerOfMinusLineAndGU3, 2);
+gap> TestOmegaPlus8Novelty(OmegaPlus8StabilizerOfMinusLineAndGU3, 3);
+gap> TestOmegaPlus8Novelty(OmegaPlus8ImprimitiveSemilinear, 2);
+gap> TestOmegaPlus8Novelty(OmegaPlus8ImprimitiveSemilinear, 3);
+
 #
 gap> STOP_TEST("SemilinearMatrixGroups.tst", 0);

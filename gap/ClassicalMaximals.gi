@@ -5499,6 +5499,156 @@ function(epsilon, n, q, opts...)
     return result;
 end);
 
+# Return the intersections with Omega(epsilon, n, q) of the novelty maximal
+# subgroups of almost simple groups with socle P Omega(epsilon, n, q), in the
+# classes opts.classes, as in Magma's ClassicalMaximals; with an overgroup
+# option, their normalisers instead. They are the subgroups that the tables in
+# Chapter 8 of [BHR13] list as maximal only in extensions of
+# P Omega(epsilon, n, q), and those of Table 3.5.H of [KL90].
+BindGlobal("NoveltiesOrthogonalGroup",
+function(epsilon, n, q, opts)
+    local overgroup, all, factorisation, p, e, m, result, Conjugates, G, d2;
+
+    overgroup := CM_OvergroupOption(opts);
+    all := not IsBound(opts.all) or opts.all;  # default to true
+    factorisation := PrimePowersInt(q);
+    p := factorisation[1];
+    e := factorisation[2];
+    m := QuoInt(n, 2);
+    result := [];
+
+    # G and, if all is true, its conjugates under products of <conjugators>,
+    # which lie in different Omega-classes
+    Conjugates := function(G, conjugators)
+        if all then
+            return ConjugatesBySubsetsOfGenerators(G, conjugators);
+        fi;
+        return [G];
+    end;
+
+    if 1 in opts.classes then
+        if n = 3 and q in [7, 9, 11] then
+            # D_{q - 1} and D_{q + 1}, cf. Table 8.7 of [BHR13]
+            Add(result, OmegaStabilizerOfNonDegenerateSubspace(0, 3, q, 1, 1, overgroup));
+            if q <> 11 then
+                Add(result, OmegaStabilizerOfNonDegenerateSubspace(0, 3, q, -1, 1, overgroup));
+            fi;
+        fi;
+        if epsilon = 1 then
+            # contained in the stabilizers of the two totally singular
+            # m-spaces containing the (m - 1)-space, swapped by the graph
+            # automorphism
+            Add(result, OmegaStabilizerOfIsotropicSubspace(1, n, q, m - 1, overgroup));
+        fi;
+        if IsEvenInt(n) and q = 3 then
+            Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, 1, 2, overgroup));
+        fi;
+        if n = 8 and epsilon = 1 then
+            # Table 8.50 of [BHR13]
+            Add(result, OmegaPlus8StabilizerOfIsotropicPointInPlane(q, overgroup));
+            G := OmegaPlus8StabilizerOfIsotropicPointInSolid(q, overgroup);
+            if all then
+                Append(result, ConjugateSubgroupOmega(1, n, q, G, 2));
+            else
+                Add(result, G);
+            fi;
+            G := OmegaPlus8G2(q, overgroup);
+            if IsOddInt(q) then
+                Append(result, Conjugates(G, [SOMinusOmega(1, n, q), NormGOMinusGO(1, n, q)]));
+            else
+                Add(result, G);
+            fi;
+            # Magma's KlLine22 also for q = 2
+            if q >= 3 then
+                Add(result, OmegaPlus8StabilizerOfPlusLineAndPlanes(q, overgroup));
+            fi;
+            Add(result, OmegaPlus8StabilizerOfMinusLineAndGU3(q, overgroup));
+        fi;
+    fi;
+
+    if 2 in opts.classes then
+        if IsEvenInt(n) and epsilon = (-1) ^ m and q = 3 then
+            Add(result, OmegaNonDegenerateImprimitives(epsilon, n, q, -1, m, overgroup));
+        elif epsilon = 1 and q = 5 then
+            Add(result, OmegaNonDegenerateImprimitives(epsilon, n, q, 1, m, overgroup));
+        fi;
+        if epsilon = 1 and n mod 4 = 2 then
+            # the two totally singular m-spaces lie in different families
+            Add(result, OmegaIsotropicImprimitives(n, q, overgroup));
+        fi;
+        if n = 3 and e = 1 and p mod 5 in [1, 4] and p mod 8 in [3, 5] then
+            # A_4 < A_5, but S_4 is maximal in PGL(2, p), cf. Table 8.7 of
+            # [BHR13]; Magma does not require q = p
+            Add(result, OmegaNonDegenerateImprimitives(0, 3, q, 0, 3, overgroup));
+        fi;
+        if n = 8 and epsilon = 1 then
+            if q = 3 then
+                G := OmegaIsotropicImprimitives(n, q, overgroup);
+                if all then
+                    Append(result, ConjugateSubgroupOmega(1, n, q, G, 2));
+                else
+                    Add(result, G);
+                fi;
+            fi;
+            if IsOddInt(q) and e = 1 then
+                if p mod 8 in [3, 5] then
+                    Append(result, Conjugates(OmegaNonDegenerateImprimitives(1, n, q, 0, n, overgroup),
+                                              [NormGOMinusGO(1, n, q)]));
+                fi;
+                Append(result, Conjugates(OmegaPlus8ImprimitiveAGL32(q, overgroup),
+                                          [SOMinusOmega(1, n, q), NormGOMinusGO(1, n, q)]));
+            fi;
+            Add(result, OmegaPlus8ImprimitiveSemilinear(q, overgroup));
+        fi;
+    fi;
+
+    if 3 in opts.classes then
+        if n = 4 and q = 3 and epsilon = -1 then
+            Add(result, OrthogonalSemilinearOmega(-1, -1, n, q, overgroup));
+        fi;
+    fi;
+
+    if 4 in opts.classes then
+        if epsilon = 1 and IsOddInt(q) and n mod 4 = 0 and n > 8 then
+            # O+(4, q) \otimes O(n / 4, q), cf. Table 3.5.H of [KL90]
+            d2 := n / 4;
+            if IsOddInt(d2) then
+                if d2 <> 3 or q <> 3 then
+                    Add(result, OrthogonalTensorProductStabilizerInOmega(1, 1, 0, 4, d2, q, overgroup));
+                fi;
+            else
+                if q mod 4 = 3 and d2 mod 4 = 2 then
+                    G := OrthogonalTensorProductStabilizerInOmega(1, 1, 1, 4, d2, q, overgroup);
+                else
+                    G := OrthogonalTensorProductStabilizerInOmega(1, 1, -1, 4, d2, q, overgroup);
+                fi;
+                if all then
+                    Append(result, ConjugateSubgroupOmega(1, n, q, G, 2));
+                else
+                    Add(result, G);
+                fi;
+            fi;
+        fi;
+    fi;
+
+    if 6 in opts.classes then
+        if n = 8 and epsilon = 1 and e = 1 and q mod 8 in [3, 5] then
+            G := ExtraspecialNormalizerInOmega(3, q, overgroup);
+            if all then
+                Append(result, ConjugateSubgroupOmega(1, n, q, G, 4));
+            else
+                Add(result, G);
+            fi;
+        fi;
+    fi;
+
+    if 9 in opts.classes then
+        Append(result, C9SubgroupsOrthogonalGroupGeneric(epsilon, n, q, opts));
+    fi;
+
+    return result;
+end);
+
 InstallGlobalFunction(MaximalSubgroupClassRepsOrthogonalGroup,
 function(epsilon, n, q, opts...)
     local maximalSubgroups;
@@ -5518,7 +5668,7 @@ function(epsilon, n, q, opts...)
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
     # classes implementing each option
-    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [1..9],
+    CM_CheckImplementedOptions(opts, rec(novelties := [1..9], special := [1..9],
                                          general := [1..9], normaliser := [1..9]));
 
     if epsilon = 0 and IsEvenInt(n) then
@@ -5537,6 +5687,10 @@ function(epsilon, n, q, opts...)
 
     if (epsilon = 1 and n = 4) then
         Error("O^+(4,q) is not quasisimple");
+    fi;
+
+    if IsBound(opts.novelties) and opts.novelties then
+        return NoveltiesOrthogonalGroup(epsilon, n, q, opts);
     fi;
 
     maximalSubgroups := [];

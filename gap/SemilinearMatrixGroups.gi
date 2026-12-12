@@ -1066,3 +1066,75 @@ function(epsilon, epsilon1, d, q, overgroup...)
 
     return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
+
+# (Omega-(2, q) x GU(3, q) / d).[2d], d = (2, q - 1), a novelty of
+# Omega+(8, q) maximal only in extensions by triality, cf. Table 8.50 of
+# [BHR13]: the stabilizer of a nondegenerate 2-space of minus type and of a
+# unitary structure on its complement. With <overgroup> "special", "general"
+# or "normaliser" (see CM_OvergroupArgument), return its normaliser in SO, GO
+# or CO instead.
+# Magma's KlLine26
+BindGlobal("OmegaPlus8StabilizerOfMinusLineAndGU3",
+function(q, overgroup...)
+    local field, gammaL1, xi, Q, orthogonalGens, isometries, similitude, mu;
+
+    field := GF(q);
+    gammaL1 := MatricesInducingGaloisGroupOfGFQToSOverGFQ(2, q);
+    xi := Indeterminate(GF(q ^ 2));
+    Q := NullMat(8, 8, field);
+    Q{[1, 2]}{[1, 2]} := StandardOrthogonalForm(-1, 2, q).Q;
+    Q{[3..8]}{[3..8]} := UnitaryFormToQuadraticForm(InvariantSesquilinearForm(GU(3, q)).matrix, q);
+
+    orthogonalGens := StandardGeneratorsOfOrthogonalGroup(-1, 2, q);
+    isometries := List(Concatenation(orthogonalGens.generatorsOfOmega,
+                                     [orthogonalGens.S, orthogonalGens.G]),
+                       g -> DirectSumMat([g, IdentityMat(6, field)]));
+    # GU(3, q) and the Frobenius
+    Append(isometries, List(GeneralUnitaryGroupGens(3, q, xi),
+                            g -> DirectSumMat([IdentityMat(2, field), MapGammaLToGLRatFun(g, gammaL1.A)])));
+    Add(isometries, DirectSumMat([IdentityMat(2, field),
+                                  MatrixByBlockMatrix(BlockMatrix(List([1..3], i -> [i, i, gammaL1.B]), 3, 3))]));
+
+    # a primitive scalar of GF(q ^ 2), of multiplier its norm mu
+    similitude := fail;
+    if IsOddInt(q) then
+        mu := Determinant(gammaL1.A);
+        similitude := DirectSumMat([orthogonalGens.D ^ LogFFE(mu, PrimitiveRoot(field)),
+                                    KroneckerProduct(IdentityMat(3, field), gammaL1.A)]);
+    fi;
+
+    return CM_OrthogonalSubgroupOfIsometries(1, 8, q, Q, isometries,
+                                              SizeGO(-1, 2, q) * SizeGU(3, q) * 2, similitude,
+                                              CM_OvergroupArgument(overgroup));
+end);
+
+# (D_{2(q ^ 2 + 1) / d}) ^ 2.[2d].S_2, d = (2, q - 1), a novelty of
+# Omega+(8, q) maximal only in extensions by triality, cf. Table 8.50 of
+# [BHR13]: the stabilizer of a decomposition into two nondegenerate 4-spaces
+# of minus type, each with the structure of a 2-space over GF(q ^ 2). With
+# <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead.
+# Magma's KlLine61
+BindGlobal("OmegaPlus8ImprimitiveSemilinear",
+function(q, overgroup...)
+    local field, B, Q, F, isometries, similitude, s, Multiplier;
+
+    field := GF(q);
+    # GO-(2, q ^ 2).2 < GO-(4, q)
+    B := OrthogonalSemilinearOmega(-1, -1, 4, q, "general");
+    Q := DirectSumMat([InvariantQuadraticForm(B).matrix, InvariantQuadraticForm(B).matrix]);
+    isometries := List(GeneratorsOfGroup(B), b -> DirectSumMat([b, IdentityMat(4, field)]));
+    Add(isometries, KroneckerProduct(PermutationMat((1, 2), 2, field), IdentityMat(4, field)));
+
+    similitude := fail;
+    if IsOddInt(q) then
+        F := InvariantBilinearForm(B).matrix;
+        Multiplier := g -> (g * F * TransposedMat(g))[1, 4] / F[1, 4];
+        s := First(GeneratorsOfGroup(OrthogonalSemilinearOmega(-1, -1, 4, q, "normaliser")),
+                   g -> IsOddInt(LogFFE(Multiplier(g), PrimitiveRoot(field))));
+        similitude := DirectSumMat([s, s]);
+    fi;
+
+    return CM_OrthogonalSubgroupOfIsometries(1, 8, q, Q, isometries, Size(B) ^ 2 * 2, similitude,
+                                              CM_OvergroupArgument(overgroup));
+end);
