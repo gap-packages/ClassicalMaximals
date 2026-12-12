@@ -41,11 +41,9 @@ gap> TestC9SubgroupsSymplecticGroupGeneric := function(n, q, opts...)
 >         if not normaliser then
 >             CheckIsSubsetSp(n, q, G);
 >         else
->             CheckIsSubsetSL(n, q, G);
+>             CheckIsSubsetOvergroup("S", n, q, "normaliser", G);
 >         fi;
->         if not normaliser then
->             CheckSize(G);
->         fi;
+>         CheckSize(G);
 >     od;
 > end;;
 gap> TestC9SubgroupsOrthogonalGroupGeneric := function(epsilon, n, q, opts...)
@@ -241,6 +239,21 @@ gap> G := C9SubgroupsSymplecticGroupGeneric(12, 3^3, rec(normaliser := true))[1]
 gap> Size(RecogniseGroup(G)) = 4368 * 26 / 2;
 true
 gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
+
+# stored orders with normaliser, for fused and unfused classes
+gap> TestC9SubgroupsSymplecticGroupGeneric(4,7, rec(novelties:=true, normaliser:=true));
+gap> TestC9SubgroupsSymplecticGroupGeneric(4,13, rec(normaliser:=true));
+gap> TestC9SubgroupsSymplecticGroupGeneric(4,2^3, rec(normaliser:=true));
+gap> TestC9SubgroupsSymplecticGroupGeneric(6,9, rec(novelties:=true, normaliser:=true));
+gap> TestC9SubgroupsSymplecticGroupGeneric(6,9, rec(normaliser:=true, all:=false));
+gap> TestC9SubgroupsSymplecticGroupGeneric(6,17, rec(normaliser:=true, all:=false));
+gap> TestC9SubgroupsSymplecticGroupGeneric(6,2^2, rec(normaliser:=true));
+gap> TestC9SubgroupsSymplecticGroupGeneric(8,11, rec(normaliser:=true, all:=false));
+gap> TestC9SubgroupsSymplecticGroupGeneric(10,7, rec(normaliser:=true, all:=false));
+gap> TestC9SubgroupsSymplecticGroupGeneric(12,7, rec(normaliser:=true, all:=false));
+gap> TestC9SubgroupsSymplecticGroupGeneric(12,3^3, rec(normaliser:=true, all:=false));
+gap> NrCheckedOvergroupMaximals("S", 4, 13, rec(classes := [9], normaliser := true), false);
+3
 
 # In characteristic 2, L2(11) and L2(13) fix a quadratic form, so they lie
 # in O-(12, q) and are not maximal in Sp(12, q).
