@@ -668,11 +668,15 @@ function(form, q, s)
     return newForm;
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead,
+# X(epsilon, d / s, q ^ s).s for X = SO, GO, or the similitudes with
+# multiplier in GF(q).
 # Construction as in Lemma 6.3 of [HR10]
 BindGlobal("GammaLMeetOmega",
-function(epsilon, d, q, s)
+function(epsilon, d, q, s, overgroup...)
     local F, gammaL1, gammaA, gammaB, Q, conjugatedOmega, zeta, AandB, size, C,
-    result, formMatrix;
+    result, formMatrix, orthogonalGens, extra, index;
     
     if d mod s <> 0 or not IsPrime(s) then
         ErrorNoReturn("<s> must be a prime divisor of <d>");
@@ -714,7 +718,32 @@ function(epsilon, d, q, s)
 
     # The constructed group preserves the quadratic form given by <formMatrix>
     formMatrix := TakeTraceOfQuadraticForm(Q, q, s);
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, formMatrix, F);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, formMatrix, F);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # As s is odd, the norm map preserves non-squares and -1, hence spinor
+    # norms and determinants.
+    orthogonalGens := StandardGeneratorsOfOrthogonalGroup(epsilon, d / s, q ^ s);
+    extra := [MapGammaLToGL(orthogonalGens.S, gammaA, zeta)];
+    index := 2;
+    if overgroup in ["general", "normaliser"] and IsOddInt(q) then
+        Add(extra, MapGammaLToGL(orthogonalGens.G, gammaA, zeta));
+        index := 2 * index;
+    fi;
+    if overgroup = "normaliser" then
+        Add(extra, PrimitiveRoot(F) * IdentityMat(d, F));
+        index := index * (q - 1) / Gcd(2, q - 1);
+        if IsOddInt(q) and IsEvenInt(d) then
+            # multiplier a primitive element of GF(q)
+            Add(extra, MapGammaLToGL(orthogonalGens.D ^ ((q ^ s - 1) / (q - 1)), gammaA, zeta));
+            index := 2 * index;
+        fi;
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
 
 # Let k be a unitary form over GF(q ^ 2) ^ (d / 2). We can consider a vector v
@@ -759,11 +788,14 @@ function(form, q)
     return newForm;
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead,
+# GU(d / 2, q).2, or with the similitudes Z(GL(d / 2, q ^ 2)).
 # Construction as in Lemma 6.5 of [HR10]
 BindGlobal("UnitarySemilinearOmega",
-function(d, q)
+function(d, q, overgroup...)
     local F, epsilon, generators, gammaL1, gammaA, gammaB, xi, AandB, B1,
-    unitaryForm, formMatrix, bilinearForm, C, D, size, result;
+    unitaryForm, formMatrix, bilinearForm, C, D, size, result, extra, index;
 
     if IsOddInt(d) then
         ErrorNoReturn("<d> must be even");
@@ -826,16 +858,43 @@ function(d, q)
     fi;
     result := MatrixGroupWithSize(F, generators, size);
 
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, formMatrix, F);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, formMatrix, F);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # GU(d / 2, q) lies in SO; the Frobenius C has determinant epsilon.
+    extra := [];
+    index := 1;
+    if IsOddInt(q) then
+        Add(extra, MapGammaLToGLRatFun(GeneralUnitaryGroupGens(d / 2, q, xi)[1], gammaA));
+        index := 2;
+    fi;
+    if epsilon = -1 and (IsEvenInt(q) or overgroup in ["general", "normaliser"]) then
+        Add(extra, MatrixByBlockMatrix(BlockMatrix(List([1..d / 2], i -> [i, i, gammaB]), d / 2, d / 2)));
+        index := 2 * index;
+    fi;
+    if overgroup = "normaliser" then
+        # a primitive scalar of GF(q ^ 2), of multiplier a primitive element
+        Add(extra, KroneckerProduct(IdentityMat(d / 2, F), gammaA));
+        index := index * (q - 1);
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead,
+# GO(epsilon1, d / 2, q ^ 2).2, or with the similitudes of multiplier in
+# GF(q).
 # Construction as in Lemma 6.4 of [HR10]
 BindGlobal("OrthogonalSemilinearOmega",
-function(epsilon, epsilon1, d, q)
+function(epsilon, epsilon1, d, q, overgroup...)
     local F, gammaL1, gammaA, gammaB, Q, dummyGroup, conjugation, 
     oldToIntermediate, intermediateToNew, formMatrix, bilinearForm, 
     orthogonalGenerators, zeta, AandB, C, S, TauS, G, TauG, generators, 
-    CS, size, result;
+    CS, size, result, Qq, B, extra, index;
 
     if IsOddInt(d) then
         ErrorNoReturn("<d> must be even");
@@ -959,5 +1018,51 @@ function(epsilon, epsilon1, d, q)
     result := MatrixGroupWithSize(F, generators, size);
 
     # The constructed group preserves the quadratic form given by <formMatrix>
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, formMatrix, F);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, formMatrix, F);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # GO(epsilon1, d / 2, q ^ 2) lies in SO, as the norm of -1 is 1. For
+    # epsilon = epsilon1 = -1, the Frobenius C maps the form Q to its
+    # Galois conjugate; corrected by an isometry back to Q, it has
+    # determinant -1 for q odd.
+    extra := [];
+    index := 1;
+    if IsOddInt(q) then
+        Append(extra, [TauS, TauG]);
+        index := 2;
+        # for a form of square discriminant, CS replaces C, of determinant -1
+        if epsilon1 = 1 then
+            Add(extra, C);
+        elif epsilon1 = 0 and IsBound(CS) then
+            Add(extra, CS);
+        elif epsilon1 = 0 and overgroup in ["general", "normaliser"] then
+            Add(extra, C);
+            index := 2 * index;
+        fi;
+    fi;
+    if epsilon = -1 and epsilon1 = -1 and (IsEvenInt(q) or overgroup in ["general", "normaliser"]) then
+        Qq := List(Q, row -> List(row, x -> x ^ q));
+        if IsOddInt(q) then
+            B := CM_BaseChangeBetweenForms("O-B", Q + TransposedMat(Q), Qq + TransposedMat(Qq), GF(q ^ 2));
+        else
+            B := CM_BaseChangeBetweenForms("O-Q", Q, Qq, GF(q ^ 2));
+        fi;
+        Add(extra, C * MapGammaLToGL(B ^ -1, gammaA, zeta));
+        Assert(1, RespectsQuadraticForm(formMatrix, Last(extra)));
+        index := 2 * index;
+    fi;
+    if overgroup = "normaliser" then
+        # a scalar of GF(q ^ 2) whose square is a primitive element of GF(q)
+        if IsOddInt(q) then
+            Add(extra, KroneckerProduct(IdentityMat(d / 2, F), gammaA ^ ((q + 1) / 2)));
+        else
+            Add(extra, PrimitiveRoot(F) * IdentityMat(d, F));
+        fi;
+        index := index * (q - 1);
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);

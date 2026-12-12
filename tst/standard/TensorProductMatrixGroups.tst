@@ -129,5 +129,23 @@ Error, <d1> and <d2> must be even
 gap> SymplecticTensorProductStabilizerInOmega(4, 2, 5);
 Error, <d1> must be less than <d2>
 
+# Overgroup options of the orthogonal constructions, on small cases, since
+# CheckNormalises tests membership
+gap> CheckOmegaOvergroups := function(type, n, q, construction, arguments)
+>   local G, option;
+>   G := CallFuncList(construction, arguments);
+>   for option in CM_OvergroupOptions do
+>     CheckOvergroupConstruction(type, n, q, option, G,
+>                                CallFuncList(construction, Concatenation(arguments, [option])));
+>   od;
+> end;;
+gap> CheckOmegaOvergroups("O", 15, 5, OrthogonalTensorProductStabilizerInOmega, [0, 0, 0, 3, 5, 5]);
+gap> CheckOmegaOvergroups("O+", 12, 5, OrthogonalTensorProductStabilizerInOmega, [1, 1, 0, 4, 3, 5]);
+gap> CheckOmegaOvergroups("O-", 12, 5, OrthogonalTensorProductStabilizerInOmega, [-1, -1, 0, 4, 3, 5]);
+gap> CheckOmegaOvergroups("O+", 16, 3, OrthogonalTensorProductStabilizerInOmega, [1, 1, -1, 4, 4, 3]);
+gap> CheckOmegaOvergroups("O+", 8, 3, SymplecticTensorProductStabilizerInOmega, [2, 4, 3]);
+gap> CheckOmegaOvergroups("O+", 12, 3, SymplecticTensorProductStabilizerInOmega, [2, 6, 3]);
+gap> CheckOmegaOvergroups("O+", 8, 4, SymplecticTensorProductStabilizerInOmega, [2, 4, 4]);
+
 #
 gap> STOP_TEST("TensorProductMatrixGroups.tst", 0);

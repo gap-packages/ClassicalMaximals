@@ -1202,6 +1202,26 @@ gap> NrCheckedMaximals("O+", 48, 3, rec( classes := [4], all := false ));
 gap> NrCheckedMaximals("O+", 80, 3, rec( classes := [4], all := false));
 11
 
+# Overgroup options for types O, O+ and O-, classes C1-C8
+gap> NrCheckedOvergroupMaximals("O", 3, 7, rec(classes := [1..8], general := true), true);
+3
+gap> NrCheckedOvergroupMaximals("O", 5, 5, rec(classes := [1..8], normaliser := true), true);
+7
+gap> NrCheckedOvergroupMaximals("O", 7, 3, rec(classes := [1..8], special := true), true);
+9
+gap> NrCheckedOvergroupMaximals("O+", 6, 3, rec(classes := [1..8], normaliser := true), true);
+8
+gap> NrCheckedOvergroupMaximals("O-", 6, 3, rec(classes := [1..8], special := true), true);
+10
+gap> NrCheckedOvergroupMaximals("O+", 8, 2, rec(classes := [1..8], general := true), true);
+12
+gap> NrCheckedOvergroupMaximals("O-", 6, 4, rec(classes := [1..8], normaliser := true), true);
+7
+gap> NrCheckedOvergroupMaximals("O+", 6, 5, rec(classes := [1..8], general := true, all := false), true);
+8
+gap> NrCheckedOvergroupMaximals("O-", 8, 3, rec(classes := [1..8], normaliser := true), true);
+10
+
 #
 # Classes of maximal subgroups of Omega(n, q) are pairwise non-conjugate, and
 # their generators generate groups of the stored orders

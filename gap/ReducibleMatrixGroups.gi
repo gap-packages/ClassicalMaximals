@@ -581,11 +581,15 @@ function(d, q, k)
     return CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the subspace there.
 # Construction as in Lemma 4.2 of [HR10]
 BindGlobal("OmegaStabilizerOfIsotropicSubspace",
-function(epsilon, d, q, k)
+function(epsilon, d, q, k, overgroup...)
     local m, field, one, gens, linearGens, orthogonalGens, L, H_1or2,
-    OmegaGen, t, H_3or4, size, matrices, gamma, xi, eta, result;
+    OmegaGen, t, H_3or4, size, matrices, gamma, xi, eta, result, zeta,
+    BlockDiagonal, middle, extra, index;
 
     if epsilon = 0 then
 
@@ -734,14 +738,71 @@ function(epsilon, d, q, k)
     fi;
 
     result := MatrixGroupWithSize(field, gens, size);
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, StandardOrthogonalForm(epsilon, d, q).Q, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, StandardOrthogonalForm(epsilon, d, q).Q, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The stabilizer in the overgroup is a p-group extended by GL(k, q) x
+    # X(d - 2k, q), and by similitudes, which scale the totally singular
+    # k-space and the middle nondegenerate (d - 2k)-space.
+    zeta := PrimitiveRoot(field);
+    BlockDiagonal := function(A, M, B)
+        local x;
+        x := IdentityMat(d, field);
+        x{[1..k]}{[1..k]} := A;
+        if d > 2 * k then
+            x{[k + 1..d - k]}{[k + 1..d - k]} := M;
+        fi;
+        x{[d - k + 1..d]}{[d - k + 1..d]} := B;
+        return x;
+    end;
+    if d > 2 * k then
+        middle := StandardGeneratorsOfOrthogonalGroup(epsilon, d - 2 * k, q);
+    else
+        middle := rec(D := []);
+    fi;
+    L := linearGens.L2;
+    extra := [];
+    index := 1;
+
+    # spinor norm det(L), a non-square
+    if IsOddInt(q) then
+        Add(extra, BlockDiagonal(L, IdentityMat(d - 2 * k, field), RotateMat(TransposedMat(L ^ -1))));
+        index := 2;
+    elif k < m then
+        Add(extra, BlockDiagonal(IdentityMat(k, field), middle.S, IdentityMat(k, field)));
+        index := 2;
+    fi;
+    # SO = GO for q even; for k = d / 2, elements of GO \ SO swap the two
+    # families of totally singular k-spaces
+    if overgroup in ["general", "normaliser"] and IsOddInt(q) and d > 2 * k then
+        Add(extra, BlockDiagonal(IdentityMat(k, field), middle.G, IdentityMat(k, field)));
+        index := 2 * index;
+    fi;
+    if overgroup = "normaliser" then
+        Add(extra, zeta * IdentityMat(d, field));
+        index := index * (q - 1) / Gcd(2, q - 1);
+        if IsOddInt(q) and IsEvenInt(d) then
+            # multiplier zeta
+            Add(extra, BlockDiagonal(zeta * IdentityMat(k, field), middle.D, IdentityMat(k, field)));
+            index := 2 * index;
+        fi;
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the subspace there.
 # Construction as in Lemma 4.3 of [HR10]
 BindGlobal("OmegaStabilizerOfNonDegenerateSubspace",
-function(epsilon, d, q, epsilon_0, k)
+function(epsilon, d, q, epsilon_0, k, overgroup...)
     local m, epsilon_1, epsilon_2, field, gens, orthogonalGens_1, orthogonalGens_2,
-    Q, squareDiscriminant, gen_1, gen_2, H, size, H_5, H_6, result;
+    Q, squareDiscriminant, gen_1, gen_2, H, size, H_5, H_6, result,
+    BlockDiagonal, extra, index;
 
     # All of the conditions below follow from the general rules of
     # orthogonal groups as well as Table 1 from [HR10], except we
@@ -906,15 +967,53 @@ function(epsilon, d, q, epsilon_0, k)
     fi;
 
     result := MatrixGroupWithSize(field, gens, size);
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The stabilizer in GO is GO(epsilon_1, k, q) x GO(epsilon_2, d - k, q);
+    # a similitude needs one of the same multiplier on both summands.
+    BlockDiagonal := function(A, B)
+        local x;
+        x := IdentityMat(d, field);
+        x{[1..k]}{[1..k]} := A;
+        x{[k + 1..d]}{[k + 1..d]} := B;
+        return x;
+    end;
+    if k > 1 then
+        extra := [BlockDiagonal(orthogonalGens_1.S, IdentityMat(d - k, field))];
+    else
+        extra := [BlockDiagonal(IdentityMat(k, field), orthogonalGens_2.S)];
+    fi;
+    index := 2;
+    if overgroup in ["general", "normaliser"] and IsOddInt(q) then
+        Add(extra, BlockDiagonal(orthogonalGens_1.G, IdentityMat(d - k, field)));
+        index := 2 * index;
+    fi;
+    if overgroup = "normaliser" then
+        Add(extra, PrimitiveRoot(field) * IdentityMat(d, field));
+        index := index * (q - 1) / Gcd(2, q - 1);
+        if IsOddInt(q) and IsEvenInt(d) and IsEvenInt(k) then
+            # both of multiplier a primitive element
+            Add(extra, BlockDiagonal(orthogonalGens_1.D, orthogonalGens_2.D));
+            index := 2 * index;
+        fi;
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO = GO or CO instead, the
+# stabilizer of the line spanned by the vector there.
 # Construction as in Lemma 4.4 of [HR10]
 BindGlobal("OmegaStabilizerOfNonSingularVector",
-function(epsilon, d, q)
+function(epsilon, d, q, overgroup...)
     local field, one, zero, standardForm, F, Q, w, L, HStar, N, H, j, wj,
         matForLinSys, rightSideForLinSys, particularSol, nullspace, basisVector, z,
-        alpha, gens, result;
+        alpha, gens, result, extra, index;
     
     if not epsilon in [-1, 1] then
         ErrorNoReturn("<epsilon> must be 1 or -1");
@@ -1012,5 +1111,20 @@ function(epsilon, d, q)
 
     # Size according to Table 2.3 of [BHR13]
     result := MatrixGroupWithSize(field, gens, SizeSp(d - 2, q));
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # the reflection in w is not in Omega; a similitude fixing <w> is a
+    # scalar times an isometry, since its multiplier is a square
+    extra := [ReflectionMatrix(d, q, Q, "Q", w)];
+    index := 2;
+    if overgroup = "normaliser" then
+        Add(extra, PrimitiveRoot(field) * IdentityMat(d, field));
+        index := index * (q - 1);
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);

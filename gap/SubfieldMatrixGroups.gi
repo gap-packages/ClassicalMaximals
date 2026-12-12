@@ -350,11 +350,15 @@ function (d, p, e, f)
     return CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# elements of that overgroup in CO(epsilon_0, d, q0) Z(GL(d, q)).
 # Construction as in Proposition 8.1 of [HR10]
 BindGlobal("SubfieldOmega",
-function (epsilon, d, p, e, f, epsilon_0)
+function (epsilon, d, p, e, f, epsilon_0, overgroup...)
     local r, q0, field, one, zeta, lambda, lambdaInv, m,
-    A, F, ABlock, FBlock, i, gens, result;
+    A, F, ABlock, FBlock, i, gens, result, q, extra, index, scalarIndex,
+    GOMinusSOInForm;
 
     if epsilon = 0 then
         if IsEvenInt(d) then
@@ -393,65 +397,121 @@ function (epsilon, d, p, e, f, epsilon_0)
     # The standard forms over GF(q0) and GF(p ^ e) differ for epsilon_0 = -1,
     # and need not agree in the other cases.
     field := GF(p ^ e);
+    q := p ^ e;
+    overgroup := CM_OvergroupArgument(overgroup);
+    one := One(field);
+    zeta := PrimitiveRoot(field);
 
+    # The elements of CO(epsilon_0, d, q0) Z(GL(d, q)) lying in the
+    # overgroup, beyond Omega(epsilon_0, d, q0): over GF(q0), SO \ Omega,
+    # GO \ SO and the similitudes keep their kind for r odd; for r = 2 every
+    # element of GF(q0) is a square in GF(q), so SO(epsilon_0, d, q0) lies in
+    # Omega(epsilon, d, q), and a similitude of multiplier mu times a square
+    # root of mu ^ -1 is an isometry.
+    extra := [];
+    index := 1;
+    # scalars, together with the isometries above
+    scalarIndex := (q - 1) / Gcd(2, q - 1);
     if IsOddInt(d) then
         if r = 2 then
             result := ConjugateToStandardForm(SO(0, d, q0), "O", GF(q0));
+            result := ConjugateToStandardForm(result, "O", field);
         else
-            result := Omega(0, d, q0);
+            result := ConjugateToStandardForm(Omega(0, d, q0), "O", field);
+            extra := [SOMinusOmega(0, d, q0)];
+            index := 2;
         fi;
-        return ConjugateToStandardForm(result, "O", field);
-    fi;
-
-    if IsEvenInt(p) or r <> 2 then
+        # -I is in GO \ SO
+        if overgroup in ["general", "normaliser"] then
+            Add(extra, -IdentityMat(d, field));
+            index := 2 * index;
+        fi;
+    elif IsEvenInt(p) or r <> 2 then
         if epsilon = 1 then
-            return ConjugateToStandardForm(Omega(epsilon_0, d, q0), "O+", field);
+            result := ConjugateToStandardForm(Omega(epsilon_0, d, q0), "O+", field);
+        else
+            result := ConjugateToStandardForm(Omega(epsilon_0, d, q0), "O-", field);
         fi;
-        return ConjugateToStandardForm(Omega(epsilon_0, d, q0), "O-", field);
-    fi;
-
-    # from now on we assume r = 2, d even and epsilon = 1
-    if epsilon_0 = 1 then
-        if d mod 4 = 2 and q0 mod 4 = 1 then
-            return ConjugateToStandardForm(SO(epsilon_0, d, q0), "O+", field);
+        extra := [SOMinusOmega(epsilon_0, d, q0)];
+        index := 2;
+        if overgroup in ["general", "normaliser"] and IsOddInt(p) then
+            Add(extra, GOMinusSO(epsilon_0, d, q0));
+            index := 2 * index;
+        fi;
+        if overgroup = "normaliser" and IsOddInt(p) then
+            # multiplier a primitive element of GF(q0), a non-square in GF(q)
+            Add(extra, NormGOMinusGO(epsilon_0, d, q0));
+            index := 2 * index;
+        fi;
+    elif (epsilon_0 = 1) = (d mod 4 = 2 and q0 mod 4 = 1) then
+        # r = 2, d even and epsilon = 1 from here on; SO(epsilon_0, d, q0)
+        # has index 2 in its normaliser in SO
+        result := ConjugateToStandardForm(SO(epsilon_0, d, q0), "O+", field);
+        # a similitude of multiplier zeta ^ (q0 + 1), a primitive element of
+        # GF(q0), of the form of SO(epsilon_0, d, q0)
+        F := InvariantBilinearForm(SO(epsilon_0, d, q0)).matrix;
+        A := NormGOMinusGO(epsilon_0, d, q0)
+             ^ CM_BaseChangeBetweenForms("O-B", InvariantBilinearForm(Omega(epsilon_0, d, q0)).matrix,
+                                         F, GF(q0));
+        A := zeta ^ (-(q0 + 1) / 2) * A;
+        GOMinusSOInForm := First(GeneratorsOfGroup(GO(epsilon_0, d, q0)), g -> not IsOne(Determinant(g)));
+        if not IsOne(Determinant(A)) then
+            A := A * GOMinusSOInForm;
+        fi;
+        extra := [A];
+        index := 2;
+        if overgroup in ["general", "normaliser"] then
+            Add(extra, GOMinusSOInForm);
+            index := 2 * index;
         fi;
     else
-        if not (d mod 4 = 2 and q0 mod 4 = 1) then
-            return ConjugateToStandardForm(SO(epsilon_0, d, q0), "O+", field);
+        lambda := zeta ^ QuoInt(q0 + 1, 2);
+        lambdaInv := lambda ^ -1;
+        m := QuoInt(d, 2);
+
+        if epsilon_0 = 1 then
+
+            A := lambda * IdentityMat(d, field);
+            A{[m + 1..d]}{[m + 1..d]} := lambdaInv * IdentityMat(m, field);
+            F := StandardOrthogonalForm(epsilon, d, q0).F;
+
+        else
+
+            A := NullMat(d, d, field);
+            F := NullMat(d, d, field);
+            ABlock := one * [[lambda, 0], [0, lambdaInv]];
+            FBlock := AntidiagonalMat(2, field);
+            for i in [1..m - 1] do
+                A{[2 * i - 1..2 * i]}{[2 * i - 1..2 * i]} := ABlock;
+                F{[2 * i - 1..2 * i]}{[2 * i - 1..2 * i]} := FBlock;
+            od;
+            A[d - 1, d] := -lambdaInv;
+            A[d, d - 1] := lambda;
+            F[d - 1, d - 1] := one;
+            F[d, d] := lambda ^ 2;
+
+        fi;
+
+        gens := List(GeneratorsOfGroup(ConjugateToSesquilinearForm(SO(epsilon_0, d, q0), "O-B", F, GF(q0))));
+        Add(gens, A);
+        result := MatrixGroupWithSize(field, gens, SizeSO(epsilon_0, d, q0) * 2);
+        result := CM_ConjugateToGAPOrthogonalForm(result, 1, BilinearToQuadraticForm(F), field);
+
+        # here the normaliser in SO is the group itself
+        if overgroup in ["general", "normaliser"] then
+            Add(extra, First(GeneratorsOfGroup(ConjugateToSesquilinearForm(GO(epsilon_0, d, q0), "O-B", F, GF(q0))),
+                             g -> not IsOne(Determinant(g))));
+            index := 2;
         fi;
     fi;
 
-    one := One(field);
-    zeta := PrimitiveRoot(field);
-    lambda := zeta ^ QuoInt(q0 + 1, 2);
-    lambdaInv := lambda ^ -1;
-    m := QuoInt(d, 2);
-
-    if epsilon_0 = 1 then
-
-        A := lambda * IdentityMat(d, field);
-        A{[m + 1..d]}{[m + 1..d]} := lambdaInv * IdentityMat(m, field);
-        F := StandardOrthogonalForm(epsilon, d, q0).F;
-
-    else
-
-        A := NullMat(d, d, field);
-        F := NullMat(d, d, field);
-        ABlock := one * [[lambda, 0], [0, lambdaInv]];
-        FBlock := AntidiagonalMat(2, field);
-        for i in [1..m - 1] do
-            A{[2 * i - 1..2 * i]}{[2 * i - 1..2 * i]} := ABlock;
-            F{[2 * i - 1..2 * i]}{[2 * i - 1..2 * i]} := FBlock;
-        od;
-        A[d - 1, d] := -lambdaInv;
-        A[d, d - 1] := lambda;
-        F[d - 1, d - 1] := one;
-        F[d, d] := lambda ^ 2;
-
+    if overgroup = fail then
+        return result;
+    fi;
+    if overgroup = "normaliser" then
+        Add(extra, zeta * IdentityMat(d, field));
+        index := index * scalarIndex;
     fi;
 
-    gens := List(GeneratorsOfGroup(ConjugateToSesquilinearForm(SO(epsilon_0, d, q0), "O-B", F, GF(q0))));
-    Add(gens, A);
-    result := MatrixGroupWithSize(field, gens, SizeSO(epsilon_0, d, q0) * 2);
-    return CM_ConjugateToGAPOrthogonalForm(result, 1, BilinearToQuadraticForm(F), field);
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);

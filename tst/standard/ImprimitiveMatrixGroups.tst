@@ -155,6 +155,28 @@ Error, <q> must be odd
 gap> OmegaNonIsometricImprimitives(1, 6, 5);
 Error, discriminant must be nonsquare
 
+# Overgroup options of the orthogonal constructions, on small cases, since
+# CheckNormalises tests membership
+gap> CheckOmegaOvergroups := function(type, n, q, construction, arguments)
+>   local G, option;
+>   G := CallFuncList(construction, arguments);
+>   for option in CM_OvergroupOptions do
+>     CheckOvergroupConstruction(type, n, q, option, G,
+>                                CallFuncList(construction, Concatenation(arguments, [option])));
+>   od;
+> end;;
+gap> CheckOmegaOvergroups("O", 3, 5, OmegaNonDegenerateImprimitives, [0, 3, 5, 0, 3]);
+gap> CheckOmegaOvergroups("O", 3, 7, OmegaNonDegenerateImprimitives, [0, 3, 7, 0, 3]);
+gap> CheckOmegaOvergroups("O-", 6, 3, OmegaNonDegenerateImprimitives, [-1, 6, 3, 0, 2]);
+gap> CheckOmegaOvergroups("O+", 8, 5, OmegaNonDegenerateImprimitives, [1, 8, 5, -1, 2]);
+gap> CheckOmegaOvergroups("O-", 6, 4, OmegaNonDegenerateImprimitives, [-1, 6, 4, -1, 3]);
+gap> CheckOmegaOvergroups("O+", 4, 5, OmegaNonDegenerateImprimitives, [1, 4, 5, 0, 4]);
+gap> CheckOmegaOvergroups("O+", 8, 3, OmegaIsotropicImprimitives, [8, 3]);
+gap> CheckOmegaOvergroups("O+", 6, 5, OmegaIsotropicImprimitives, [6, 5]);
+gap> CheckOmegaOvergroups("O+", 6, 4, OmegaIsotropicImprimitives, [6, 4]);
+gap> CheckOmegaOvergroups("O+", 6, 3, OmegaNonIsometricImprimitives, [1, 6, 3]);
+gap> CheckOmegaOvergroups("O-", 6, 5, OmegaNonIsometricImprimitives, [-1, 6, 5]);
+
 #
 gap> SetInfoLevel(InfoOrb, oldOrbInfoLevel);
 gap> STOP_TEST("ImprimitiveMatrixGroups.tst", 0);

@@ -3746,10 +3746,11 @@ end);
     
 BindGlobal("C1SubgroupsOrthogonalGroupGeneric",
 function(epsilon, n, q, opts...)
-    local result, m, G, k, i, all;
+    local result, m, G, k, i, all, overgroup;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
+    overgroup := CM_OvergroupOption(opts);
 
     result := [];
 
@@ -3761,7 +3762,7 @@ function(epsilon, n, q, opts...)
         if (epsilon = 1 and k = m - 1) or (epsilon = -1 and k = m) then
             continue;
         fi;
-        G := OmegaStabilizerOfIsotropicSubspace(epsilon, n, q, k);
+        G := OmegaStabilizerOfIsotropicSubspace(epsilon, n, q, k, overgroup);
         if epsilon = 1 and k = m and all then
             # The two Omega-classes stabilise spaces in the two families of
             # totally singular m-spaces, which reflections swap.
@@ -3777,10 +3778,10 @@ function(epsilon, n, q, opts...)
         for i in 2 * [1..m] do
             # Cf. Proposition 2.3.2 (iii) in [BHR13]
             if (i > 2 or q >= 5) and (n > 3 or q > 11) then
-                Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, 1, n - i));
+                Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, 1, n - i, overgroup));
             fi;
             if (i > 2 or q >= 5 or n <> 5) and (n > 3 or not q in [7, 9]) then
-                Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, -1, n - i));
+                Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, -1, n - i, overgroup));
             fi;
         od;
 
@@ -3791,27 +3792,27 @@ function(epsilon, n, q, opts...)
                 if epsilon = 1 then
                     if i < m then  # in imprimitive group if i = m
                         if i > 2 or q > 3 then
-                            Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, 1, i));
+                            Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, 1, i, overgroup));
                         fi;
                         if n <> 8 or i > 2 or all then
                             # conjugate to OmegaStabilizerOfIsotropicSubspace(1, 8, q, 1)
                             # under graph automorphism in case (n, i) = (8, 2)
-                            Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, -1, i));
+                            Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, -1, i, overgroup));
                         fi;
                     fi;
                 else  # epsilon = -1
                     if (i > 2 or q > 3) and not (n = 4 and q = 2) then
-                        Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, 1, i));
+                        Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, 1, i, overgroup));
                     fi;
                     if i < m and (n <> 6 or q <> 2) then
-                        Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, -1, i));
+                        Add(result, OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, -1, i, overgroup));
                     fi;
                 fi;
             else
                 if i < m and IsOddInt(q) then
                     # The two Omega-classes stabilise subspaces of square and
                     # non-square discriminant, which only similarities swap.
-                    G := OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, 0, i);
+                    G := OmegaStabilizerOfNonDegenerateSubspace(epsilon, n, q, 0, i, overgroup);
                     if all then
                         Append(result, ConjugatesBySubsetsOfGenerators(G, [NormGOMinusGO(epsilon, n, q)]));
                     else
@@ -3825,7 +3826,7 @@ function(epsilon, n, q, opts...)
 
     # Non-singular type, number of conjugates according to Proposition 4.1.7 (I) in [KL90]
     if IsEvenInt(q) then
-        Add(result, OmegaStabilizerOfNonSingularVector(epsilon, n, q));
+        Add(result, OmegaStabilizerOfNonSingularVector(epsilon, n, q, overgroup));
     fi;
 
     return result;
@@ -3833,10 +3834,12 @@ end);
 
 BindGlobal("C2SubgroupsOrthogonalGroupGeneric",
 function(epsilon, n, q, opts...)
-    local result, factorisation, p, e, squareDiscriminant, listOfms, t, G, m, all;
+    local result, factorisation, p, e, squareDiscriminant, listOfms, t, G, m, all,
+          overgroup;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
+    overgroup := CM_OvergroupOption(opts);
 
     result := [];
     factorisation := PrimePowersInt(q);
@@ -3856,10 +3859,10 @@ function(epsilon, n, q, opts...)
             # These cases are nonmaximal if epsilon = epsilon_0 = 1 according
             # to Proposition 2.3.6 (vii), (viii), (ix), (xi) in [BHR13]
             if epsilon = 1 and (m <> 2 or q > 5) and (m <> 4 or q <> 2) then
-                Add(result, OmegaNonDegenerateImprimitives(epsilon, n, q, 1, t));
+                Add(result, OmegaNonDegenerateImprimitives(epsilon, n, q, 1, t, overgroup));
             fi;
             if (-1) ^ t = epsilon and (m <> 2 or q <> 3) then
-                Add(result, OmegaNonDegenerateImprimitives(epsilon, n, q, -1, t));
+                Add(result, OmegaNonDegenerateImprimitives(epsilon, n, q, -1, t, overgroup));
             fi;
         else
             # This case is nonmaximal according to Table 3.5.E in [KL90]
@@ -3872,7 +3875,7 @@ function(epsilon, n, q, opts...)
             if q = 3 and m = 3 then continue; fi;
             if IsEvenInt(t) then
                 if squareDiscriminant then
-                    G := OmegaNonDegenerateImprimitives(epsilon, n, q, 0, t);
+                    G := OmegaNonDegenerateImprimitives(epsilon, n, q, 0, t, overgroup);
                     # Number of conjugates according to Proposition 4.2.14 (I) in [KL90]
                     # Non-degenerate type with m = 1 needs special treatment
                     # according to Proposition 4.2.15 in [KL90]
@@ -3894,7 +3897,7 @@ function(epsilon, n, q, opts...)
                     fi;
                 fi;
             else  # m*t odd
-                G := OmegaNonDegenerateImprimitives(epsilon, n, q, 0, t);
+                G := OmegaNonDegenerateImprimitives(epsilon, n, q, 0, t, overgroup);
                 if all and m = 1 and q mod 8 in [1, 7] then
                     Append(result, ConjugateSubgroupOmega(epsilon, n, q, G, 2));
                 else
@@ -3910,7 +3913,7 @@ function(epsilon, n, q, opts...)
         # Isotropic type, number of conjugates according to Proposition 4.2.7 (I) in [KL90]
         # Cf. Table 3.5.E in [KL90] and Table 8.50 in [BHR13] (novelty for (n, q) = (8, 3))
         if epsilon = 1 and n mod 4 = 0 and (n <> 8 or q > 3) then
-            G := OmegaIsotropicImprimitives(n, q);
+            G := OmegaIsotropicImprimitives(n, q, overgroup);
             # The two totally singular n/2-spaces lie in the same family; as
             # in class C1, reflections swap the families.
             if all then
@@ -3922,7 +3925,7 @@ function(epsilon, n, q, opts...)
 
         # Non-degenerate non-isometric type, number of conjugates is 1 according to Proposition 4.2.16 (I) in [KL90]
         if not squareDiscriminant and IsOddInt(q * QuoInt(n, 2)) then
-            Add(result, OmegaNonIsometricImprimitives(epsilon, n, q));
+            Add(result, OmegaNonIsometricImprimitives(epsilon, n, q, overgroup));
         fi;
 
     fi;
@@ -3934,10 +3937,11 @@ end);
 BindGlobal("C3SubgroupsOrthogonalGroupGeneric",
 function(epsilon, n, q, opts...)
     local result, primeDivisorsOfn, s, orthogonalTypeSubgroup,
-    unitaryTypeSubgroup, all;
+    unitaryTypeSubgroup, all, overgroup;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
+    overgroup := CM_OvergroupOption(opts);
 
     result := [];
     primeDivisorsOfn := PrimeDivisors(n);
@@ -3959,7 +3963,7 @@ function(epsilon, n, q, opts...)
             if not n mod 4 = 0 or not all and n = 8 and epsilon = 1 then
                 continue;
             else
-                orthogonalTypeSubgroup := OrthogonalSemilinearOmega(epsilon, epsilon, n, q);
+                orthogonalTypeSubgroup := OrthogonalSemilinearOmega(epsilon, epsilon, n, q, overgroup);
                 if all and epsilon = 1 then
                     Append(result, ConjugateSubgroupOmega(epsilon, n, q,
                                                           orthogonalTypeSubgroup, 2));
@@ -3968,14 +3972,14 @@ function(epsilon, n, q, opts...)
                 fi;
             fi;
         else
-            orthogonalTypeSubgroup := GammaLMeetOmega(epsilon, n, q, s);
+            orthogonalTypeSubgroup := GammaLMeetOmega(epsilon, n, q, s, overgroup);
             Add(result, orthogonalTypeSubgroup);
         fi;
     od;
 
     # type GO(0, n / 2, q ^ 2)
     if n mod 4 = 2 and IsOddInt(q) then
-        orthogonalTypeSubgroup := OrthogonalSemilinearOmega(epsilon, 0, n, q);
+        orthogonalTypeSubgroup := OrthogonalSemilinearOmega(epsilon, 0, n, q, overgroup);
         if q mod 4 = 2 + epsilon or not all then
             Add(result, orthogonalTypeSubgroup);
         else
@@ -3988,7 +3992,7 @@ function(epsilon, n, q, opts...)
     # if (n, epsilon) = (8, 1), then UnitarySemilinearOmega(n, q)
     # is conjugate to O-(2,q) x O-(6,q) under graph automorphism
     if (n mod 4 = 2 and epsilon = -1) or (n mod 4 = 0 and epsilon = 1 and (all or n <> 8)) then
-        unitaryTypeSubgroup := UnitarySemilinearOmega(n, q);
+        unitaryTypeSubgroup := UnitarySemilinearOmega(n, q, overgroup);
         if all and epsilon = 1 then
             Append(result, ConjugateSubgroupOmega(epsilon, n, q,
                                                   unitaryTypeSubgroup, 2));
@@ -4002,10 +4006,11 @@ end);
 
 BindGlobal("C4SubgroupsOrthogonalGroupGeneric",
 function(epsilon, n, q, opts...)
-    local result, listOfn1s, n2, G, n1, all;
+    local result, listOfn1s, n2, G, n1, all, overgroup;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
+    overgroup := CM_OvergroupOption(opts);
 
     result := [];
 
@@ -4022,7 +4027,7 @@ function(epsilon, n, q, opts...)
             # if n = 8, SymplecticTensorProductStabilizerInOmega(2, 4, q) is conjugate to O(3,q)xO(5,q) under graph automorphism
             # if q is even, SymplecticTensorProductStabilizerInOmega(2, 4, q) <= irreducible Sp(6,q)
             if n1 = 2 and n2 = 4 and (not all or IsEvenInt(q)) then continue; fi;
-            G := SymplecticTensorProductStabilizerInOmega(n1, n2, q);
+            G := SymplecticTensorProductStabilizerInOmega(n1, n2, q, overgroup);
             # number of conjugates according to [KL90] Proposition 4.4.12 (I)
             # The normaliser of G in the conformal group contains no element
             # of GO \ SO, so reflections swap Omega-classes.
@@ -4041,33 +4046,33 @@ function(epsilon, n, q, opts...)
             # This is nonmaximal, see Table 3.5.D in [KL90]
             if n1 = 3 and q = 3 then continue; fi;
             # number of conjugates is 1 according to [KL90] Proposition 4.4.18 (I)
-            Add(result, OrthogonalTensorProductStabilizerInOmega(0, 0, 0, n1, n2, q));
+            Add(result, OrthogonalTensorProductStabilizerInOmega(0, 0, 0, n1, n2, q, overgroup));
         elif IsOddInt(n1) and IsEvenInt(n2) then
             # This is nonmaximal, see Proposition 2.3.22 (v) in [BHR13]
             if n1 = 3 and q = 3 then continue; fi;
             # This is nonmaximal, see Table 3.5.E in [KL90]
             if n2 = 4 and epsilon = 1 then continue; fi;
             # number of conjugates is 1 according to [KL90] Proposition 4.4.17 (I)
-            Add(result, OrthogonalTensorProductStabilizerInOmega(epsilon, epsilon, 0, n2, n1, q));
+            Add(result, OrthogonalTensorProductStabilizerInOmega(epsilon, epsilon, 0, n2, n1, q, overgroup));
         elif IsEvenInt(n1) and IsOddInt(n2) then
             # This is nonmaximal, see Table 3.5.E in [KL90]
             if n1 = 4 and epsilon = 1 then continue; fi;
             # number of conjugates is 1 according to [KL90] Proposition 4.4.17 (I)
-            Add(result, OrthogonalTensorProductStabilizerInOmega(epsilon, epsilon, 0, n1, n2, q));
+            Add(result, OrthogonalTensorProductStabilizerInOmega(epsilon, epsilon, 0, n1, n2, q, overgroup));
         elif epsilon = 1 then  # n1, n2 even (i.e. n mod 4 = 0)
 
         # These are the orthogonal type subgroups with epsilon_i <> 0
 
             # This is epsilon_1 = epsilon_2
             if n1 < n2 then
-                G := OrthogonalTensorProductStabilizerInOmega(1, -1, -1, n1, n2, q);
+                G := OrthogonalTensorProductStabilizerInOmega(1, -1, -1, n1, n2, q, overgroup);
                 # number of conjugates according to [KL90] Proposition 4.4.16 (I)
                 if all then
                     Append(result, ConjugateSubgroupOmega(1, n, q, G, 2));
                 else
                     Add(result, G);
                 fi;
-                G := OrthogonalTensorProductStabilizerInOmega(1, 1, 1, n1, n2, q);
+                G := OrthogonalTensorProductStabilizerInOmega(1, 1, 1, n1, n2, q, overgroup);
                 # number of conjugates according to [KL90] Proposition 4.4.14 (I)
                 if q mod 4 = 3 and (n1 mod 4 = 2 or n2 mod 4 = 2) or n mod 8 = 4 then
                     # The case n1 = 4 is not maximal, see Table 3.5.E in [KL90]
@@ -4089,7 +4094,7 @@ function(epsilon, n, q, opts...)
 
             # This is epsilon_1 = 1, epsilon_2 = -1
             # number of conjugates according to [KL90] Proposition 4.4.15 (I)
-            G := OrthogonalTensorProductStabilizerInOmega(epsilon, 1, -1, n1, n2, q);
+            G := OrthogonalTensorProductStabilizerInOmega(epsilon, 1, -1, n1, n2, q, overgroup);
             if q mod 4 = 3 and n1 mod 4 = 0 and n2 mod 4 = 2 then
                 if all then
                     Append(result, ConjugateSubgroupOmega(1, n, q, G, 4));
@@ -4107,7 +4112,7 @@ function(epsilon, n, q, opts...)
             fi;
             if n1 < n2 then  # error in Magma
                 # number of conjugates according to [KL90] Proposition 4.4.15 (I)
-                G := OrthogonalTensorProductStabilizerInOmega(epsilon, 1, -1, n2, n1, q);
+                G := OrthogonalTensorProductStabilizerInOmega(epsilon, 1, -1, n2, n1, q, overgroup);
                 if not all then
                     Add(result, G);
                 elif q mod 4 = 3 and n2 mod 4 = 0 and n1 mod 4 = 2 then
@@ -4125,10 +4130,12 @@ end);
 BindGlobal("C5SubgroupsOrthogonalGroupGeneric",
 function(epsilon, n, q, opts...)
     local factorisationOfq, p, e, listOfrs, result, G,
-    numberOfConjugatesPlus, numberOfConjugatesMinus, r, C5Conjugators, all;
+    numberOfConjugatesPlus, numberOfConjugatesMinus, r, C5Conjugators, all,
+    overgroup;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
+    overgroup := CM_OvergroupOption(opts);
 
     factorisationOfq := PrimePowersInt(q);
     p := factorisationOfq[1];
@@ -4150,7 +4157,7 @@ function(epsilon, n, q, opts...)
 
         # number of conjugates according to [KL90] Proposition 4.5.8 (I)
         if 2 in listOfrs then
-            G := SubfieldOmega(0, n, p, e, QuoInt(e, 2), 0);
+            G := SubfieldOmega(0, n, p, e, QuoInt(e, 2), 0, overgroup);
             if all then
                 Append(result, ConjugateSubgroupOmega(epsilon, n, q, G, 2));
             else
@@ -4178,9 +4185,9 @@ function(epsilon, n, q, opts...)
                 # The normaliser of Omega(epsilon_0, n, q0) contains
                 # reflections of square spinor norm over GF(q), and if there
                 # are two classes, SO \ Omega; similarities swap the classes.
-                G := SubfieldOmega(1, n, p, e, QuoInt(e, 2), 1);
+                G := SubfieldOmega(1, n, p, e, QuoInt(e, 2), 1, overgroup);
                 Append(result, ConjugatesBySubsetsOfGenerators(G, C5Conjugators(numberOfConjugatesPlus)));
-                G := SubfieldOmega(1, n, p, e, QuoInt(e, 2), -1);
+                G := SubfieldOmega(1, n, p, e, QuoInt(e, 2), -1, overgroup);
                 Append(result, ConjugatesBySubsetsOfGenerators(G, C5Conjugators(numberOfConjugatesMinus)));
             fi;
             listOfrs := Difference(listOfrs, [2]);
@@ -4192,7 +4199,7 @@ function(epsilon, n, q, opts...)
     # The number of conjugates here is 1 according to [KL90] Proposition 4.5.8 (I)
     # and Proposition 4.5.10 (I) since r must now be odd.
     for r in listOfrs do
-        Add(result, SubfieldOmega(epsilon, n, p, e, QuoInt(e, r), epsilon));
+        Add(result, SubfieldOmega(epsilon, n, p, e, QuoInt(e, r), epsilon, overgroup));
     od;
 
     return result;
@@ -4201,10 +4208,11 @@ end);
 BindGlobal("C6SubgroupsOrthogonalGroupGeneric",
 function(epsilon, n, q, opts...)
     local factorisationOfq, p, e, factorisationOfn, r, m, result,
-    numberOfConjugates, extraspecialNormalizerSubgroup, all;
+    numberOfConjugates, extraspecialNormalizerSubgroup, all, overgroup;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
+    overgroup := CM_OvergroupOption(opts);
 
     if IsEvenInt(q) then
         return [];
@@ -4226,7 +4234,7 @@ function(epsilon, n, q, opts...)
     # Cf. Table 4.6.B and the corresponding definition in [KL90]
     if epsilon = 1 and r = 2 and e = 1 then
         if n = 8 and q mod 8 in [3, 5] then return result; fi;
-        extraspecialNormalizerSubgroup := ExtraspecialNormalizerInOmega(m, q);
+        extraspecialNormalizerSubgroup := ExtraspecialNormalizerInOmega(m, q, overgroup);
         # Cf. Tables 3.5.E and 3.5.G in [KL90]
         if not all then
             numberOfConjugates := 1;
@@ -4245,10 +4253,12 @@ end);
 
 BindGlobal("C7SubgroupsOrthogonalGroupGeneric",
 function(epsilon, n, q, opts...)
-    local primeDivs, result, listOfts, t, m, numberOfConjugates, G, gcd, all;
+    local primeDivs, result, listOfts, t, m, numberOfConjugates, G, gcd, all,
+          overgroup;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
+    overgroup := CM_OvergroupOption(opts);
 
     primeDivs := PrimePowersInt(n);
     if Length(primeDivs) <> 2 then
@@ -4270,7 +4280,7 @@ function(epsilon, n, q, opts...)
         for t in listOfts do
             # number of conjugates is 1 according to [KL90] Proposition 4.7.8 (I)
             m := primeDivs[1] ^ QuoInt(primeDivs[2], t);
-            Add(result, OrthogonalOddTensorInducedDecompositionStabilizerInOmega(m, t, q));
+            Add(result, OrthogonalOddTensorInducedDecompositionStabilizerInOmega(m, t, q, overgroup));
         od;
 
     elif epsilon = 1 then
@@ -4294,7 +4304,7 @@ function(epsilon, n, q, opts...)
                     numberOfConjugates := 4;
                 fi;
 
-                G := OrthogonalEvenTensorInducedDecompositionStabilizerInOmega(1, m, t, q);
+                G := OrthogonalEvenTensorInducedDecompositionStabilizerInOmega(1, m, t, q, overgroup);
                 Append(result, ConjugateSubgroupOmega(1, n, q, G, numberOfConjugates));
 
             fi;
@@ -4312,7 +4322,7 @@ function(epsilon, n, q, opts...)
                     numberOfConjugates := 4;
                 fi;
 
-                G := OrthogonalEvenTensorInducedDecompositionStabilizerInOmega(-1, m, t, q);
+                G := OrthogonalEvenTensorInducedDecompositionStabilizerInOmega(-1, m, t, q, overgroup);
                 Append(result, ConjugateSubgroupOmega(1, n, q, G, numberOfConjugates));
 
             fi;
@@ -4338,7 +4348,7 @@ function(epsilon, n, q, opts...)
                     numberOfConjugates := 2 * gcd;
                 fi;
 
-                G := SymplecticTensorInducedDecompositionStabilizerInOmega(m, t, q);
+                G := SymplecticTensorInducedDecompositionStabilizerInOmega(m, t, q, overgroup);
                 Append(result, ConjugateSubgroupOmega(1, n, q, G, numberOfConjugates));
 
             fi;
@@ -5508,8 +5518,8 @@ function(epsilon, n, q, opts...)
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
     # classes implementing each option
-    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [9],
-                                         general := [9], normaliser := [9]));
+    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [1..9],
+                                         general := [1..9], normaliser := [1..9]));
 
     if epsilon = 0 and IsEvenInt(n) then
         ErrorNoReturn("Degree must be odd for type 'O'");
