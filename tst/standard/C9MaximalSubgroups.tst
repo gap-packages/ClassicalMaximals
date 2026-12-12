@@ -122,6 +122,10 @@ gap> TestC9SubgroupsSpecialLinearGroupGeneric(12,13^2, rec(novelties:=true, all:
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(12,13, rec(all:=false));
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(12,31, rec(all:=false));
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(12,49, rec(all:=false));
+
+# for type L, normaliser means general: the normaliser in GL
+gap> List(C9SubgroupsSpecialLinearGroupGeneric(3, 11, rec(normaliser := true)), Size);
+[ 1680 ]
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(3,5, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(3,13, rec(all:=false));
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(3,29, rec(all:=false));
