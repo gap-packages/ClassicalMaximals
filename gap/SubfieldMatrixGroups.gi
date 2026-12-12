@@ -50,10 +50,14 @@ function(n, p, e, f, overgroup...)
 end);
 
 # Construction as in Proposition 8.3 of [HR05]
+# With <overgroup> "general" (see CM_OvergroupArgument), return the
+# normaliser GU(d, p ^ f) Z(GU(d, p ^ e)) in GU(d, p ^ e) instead; with
+# "normaliser", its product with Z(GL(d, p ^ (2e))), which preserves no form.
 BindGlobal("UnitarySubfieldSU",
-function(d, p, e, f)
+function(d, p, e, f, overgroup...)
     local F, AandB, C, D, c, k, q, matrixForCongruence, lambda, zeta, omega, z, X,
         size, result;
+    overgroup := CM_OvergroupArgument(overgroup);
 
     if e mod f <> 0 or not IsPrimeInt(QuoInt(e, f)) or not IsOddInt(QuoInt(e, f)) then
         ErrorNoReturn("the quotient of <e> by <f> must be an odd prime");
@@ -73,6 +77,26 @@ function(d, p, e, f)
 
     # Size according to Table 2.8 of [BHR13]
     size := SizeSU(d, p ^ f) * Gcd(QuoInt(q + 1, p ^ f + 1), d);
+
+    if overgroup in ["general", "normaliser"] then
+        # GUMinusSU(d, p ^ f) and a generator of Z(GU(d, q)), which meets
+        # GU(d, p ^ f) in a group of order p ^ f + 1
+        omega := zeta ^ QuoInt(q ^ 2 - 1, p ^ (2 * f) - 1);
+        D := DiagonalMat(Concatenation([omega],
+                                       List([2..d - 1], i -> zeta ^ 0),
+                                       [omega ^ (-p ^ f)]));
+        size := SizeSU(d, p ^ f) * (q + 1);
+        result := MatrixGroupWithSize(F, Concatenation(AandB,
+                                                       [D, zeta ^ (q - 1) * IdentityMat(d, F)]),
+                                      size);
+        result := CM_ConjugateToGAPUnitaryForm(result, AntidiagonalMat(d, F), F);
+        if overgroup = "normaliser" then
+            return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                        [zeta * IdentityMat(d, F)]),
+                                       size * (q - 1));
+        fi;
+        return result;
+    fi;
 
     if c = Gcd(p ^ f + 1, d) then
         result := MatrixGroupWithSize(F, Concatenation(AandB, [C]), size);
@@ -99,9 +123,14 @@ end);
 
 # Construction as in Proposition 8.5 of [HR05], except for the generator D
 # (see below).
+# With <overgroup> "general" (see CM_OvergroupArgument), return the
+# normaliser of Sp(d, q) in GU(d, q) instead, of order |Sp(d, q)| (q + 1);
+# with "normaliser", its product with Z(GL(d, q ^ 2)), which preserves no
+# form.
 BindGlobal("SymplecticSubfieldSU",
-function(d, q)
+function(d, q, overgroup...)
     local F, generators, zeta, k, C, c, m, result, D, form, size;
+    overgroup := CM_OvergroupArgument(overgroup);
 
     if IsOddInt(d) then
         ErrorNoReturn("<d> must be even");
@@ -146,6 +175,17 @@ function(d, q)
     
     # Size according to Table 2.8 of [BHR13]
     size := SizeSp(d, q) * Gcd(q + 1, d / 2);
+
+    if overgroup in ["general", "normaliser"] then
+        # zeta times a similitude with multiplier zeta ^ (-q - 1), a primitive
+        # element of GF(q), and a generator of Z(GU(d, q)); like D, both
+        # preserve every unitary form with support on the antidiagonal
+        Append(generators, [DiagonalMat(Concatenation(List([1..d / 2], i -> zeta),
+                                                      List([1..d / 2], i -> zeta ^ (-q)))),
+                            zeta ^ (q - 1) * IdentityMat(d, F)]);
+        size := SizeSp(d, q) * (q + 1);
+    fi;
+
     result := MatrixGroupWithSize(F, generators, size);
     if IsOddInt(q) then
         # The result preserves the unitary form given by 
@@ -159,14 +199,25 @@ function(d, q)
         form := AntidiagonalMat(d, F);
     fi;
 
-    return CM_ConjugateToGAPUnitaryForm(result, form, F);
+    result := CM_ConjugateToGAPUnitaryForm(result, form, F);
+    if overgroup = "normaliser" then
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [zeta * IdentityMat(d, F)]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 # Construction as in Proposition 8.4 of [HR05]
+# With <overgroup> "general" (see CM_OvergroupArgument), return the
+# normaliser of SO(epsilon, d, q) in GU(d, q) instead, of order
+# |GO(epsilon, d, q)| (q + 1) / (2, d); with "normaliser", its product with
+# Z(GL(d, q ^ 2)), which preserves no form.
 BindGlobal("OrthogonalSubfieldSU",
-function(epsilon, d, q)
+function(epsilon, d, q, overgroup...)
     local F, zeta, k, C, generators, SOChangedForm, result,
     generatorsOfOrthogonalGroup, D, E, i, W, n, form, size;
+    overgroup := CM_OvergroupArgument(overgroup);
 
     if IsEvenInt(q) then
         ErrorNoReturn("<q> must be an odd integer");
@@ -194,6 +245,11 @@ function(epsilon, d, q)
                                                      AntidiagonalMat(d, F),
                                                      GF(q));
         Append(generators, GeneratorsOfGroup(SOChangedForm));
+        if overgroup in ["general", "normaliser"] then
+            # SO(d, q) x Z(GU(d, q)), as GO(d, q) = SO(d, q) x <-I>
+            Add(generators, zeta ^ (q - 1) * IdentityMat(d, F));
+            size := SizeSO(epsilon, d, q) * (q + 1);
+        fi;
         result := MatrixGroupWithSize(F, generators, size);
         result := CM_ConjugateToGAPUnitaryForm(result, AntidiagonalMat(d, F), F);
     else
@@ -208,6 +264,14 @@ function(epsilon, d, q)
         # unitary form* !!
         # det(E) = (epsilon * zeta ^ (q - 1)) ^ (d / 2)
         E := zeta ^ (-1) * E;
+
+        if overgroup in ["general", "normaliser"] then
+            # GO(epsilon, d, q) Z(GU(d, q)) has index 2 in the normaliser,
+            # and E, of non-square multiplier, lies outside it; W below adds
+            # nothing
+            Append(generators, [D, E, zeta ^ (q - 1) * IdentityMat(d, F)]);
+            size := 2 * SizeSO(epsilon, d, q) * (q + 1);
+        fi;
 
         if epsilon = 1 then
             # We already have generators for Z(SU(d, q)).SO(d, q);
@@ -298,7 +362,12 @@ function(epsilon, d, q)
             result := CM_ConjugateToGAPUnitaryForm(result, form, F);
         fi;
     fi;
- 
+
+    if overgroup = "normaliser" then
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [zeta * IdentityMat(d, F)]),
+                                   size * (q - 1));
+    fi;
     return result;
 end);
 

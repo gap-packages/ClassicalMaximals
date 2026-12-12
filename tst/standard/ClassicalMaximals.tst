@@ -1094,6 +1094,39 @@ gap> NrCheckedOvergroupMaximals("L", 4, 5, rec(classes := [1..8], normaliser := 
 gap> NrCheckedOvergroupMaximals("L", 4, 9, rec(classes := [1..8], general := true, all := false), true);
 10
 
+# Overgroup options for type U, classes C1-C8. For q = 2 skip the normaliser
+# check: GAP's membership test fails for groups over GF(2) given by matrices
+# over GF(4), such as Sp(n, 2) < SU(n, 2).
+gap> NrCheckedOvergroupMaximals("U", 3, 4, rec(classes := [1..8], general := true), true);
+4
+gap> NrCheckedOvergroupMaximals("U", 3, 8, rec(classes := [1..8], normaliser := true), true);
+7
+gap> NrCheckedOvergroupMaximals("U", 3, 7, rec(classes := [1..8], general := true), true);
+5
+gap> NrCheckedOvergroupMaximals("U", 4, 3, rec(classes := [1..8], normaliser := true), true);
+10
+gap> NrCheckedOvergroupMaximals("U", 4, 5, rec(classes := [1..8], general := true, all := false), true);
+9
+gap> NrCheckedOvergroupMaximals("U", 6, 2, rec(classes := [1..8], general := true), false);
+10
+
+# Novelties of type U, as in Magma
+gap> List(ClassicalMaximalsGeneric("U", 3, 5, rec(novelties := true)), Size);
+[ 216, 63, 216, 504, 504, 504 ]
+gap> List(ClassicalMaximalsGeneric("U", 4, 3, rec(classes := [1..8], novelties := true)), Size);
+[ 1536, 2880 ]
+gap> List(ClassicalMaximalsGeneric("U", 6, 2, rec(classes := [1..8], novelties := true,
+>                                                 normaliser := true)), Size);
+[ 524880, 13608 ]
+gap> NrCheckedOvergroupMaximals("U", 3, 5, rec(classes := [1..8], novelties := true,
+>                                              normaliser := true), true);
+3
+gap> NrCheckedOvergroupMaximals("U", 4, 3, rec(classes := [1..8], novelties := true,
+>                                              general := true), true);
+2
+gap> ClassicalMaximalsGeneric("U", 5, 4, rec(classes := [1..8], novelties := true));
+[  ]
+
 #
 gap> NrCheckedMaximals("U", 3, 5, rec( all := false ));
 4

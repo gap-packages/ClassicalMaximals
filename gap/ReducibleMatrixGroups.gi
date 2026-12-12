@@ -87,10 +87,14 @@ end);
 
 # Construction as in Proposition 4.5 of [HR05]
 # The subspace stabilised is < e_1, e_2, ..., e_k >.
+# With <overgroup> "general" (see CM_OvergroupArgument), return the
+# stabilizer in GU(d, q) instead; with "normaliser", the stabilizer in
+# CU(d, q) = GU(d, q) Z(GL(d, q ^ 2)), which preserves no form.
 BindGlobal("SUStabilizerOfIsotropicSubspace",
-function(d, q, k)
+function(d, q, k, overgroup...)
     local F, zeta, generators, J, generator, nu, T1, T2, mu, D, size,
         generatorOfSL, generatorOfSU, result;
+    overgroup := CM_OvergroupArgument(overgroup);
 
     if not k <= d / 2 then
         ErrorNoReturn("<k> must not be larger than <d> / 2");
@@ -194,16 +198,32 @@ function(d, q, k)
                                           * (q - 1);
     fi;
 
+    if overgroup in ["general", "normaliser"] then
+        # diagonal, so it stabilizes < e_1, ..., e_k >
+        Add(generators, GUMinusSU(d, q));
+        size := size * (q + 1);
+    fi;
+
     result := MatrixGroupWithSize(F, generators, size);
-    return CM_ConjugateToGAPUnitaryForm(result, AntidiagonalMat(d, F), F);
+    result := CM_ConjugateToGAPUnitaryForm(result, AntidiagonalMat(d, F), F);
+    if overgroup = "normaliser" then
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [zeta * IdentityMat(d, F)]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 # Construction as in Proposition 4.6 of [HR05]
+# With <overgroup> "general" or "normaliser" (see CM_OvergroupArgument),
+# return the stabilizer in GU(d, q), resp. CU(d, q), instead, as for
+# SUStabilizerOfIsotropicSubspace.
 BindGlobal("SUStabilizerOfNonDegenerateSubspace",
-function(d, q, k)
+function(d, q, k, overgroup...)
     local F, zeta, generators, kHalf, dHalf, generator, determinantShiftMatrix,
         alpha, beta, size, generatorOfSUSubspace, generatorOfSUComplement,
         standardFormSUk, standardFormSUdMinusk, result;
+    overgroup := CM_OvergroupArgument(overgroup);
     if k >= d / 2 then
         ErrorNoReturn("<k> must be less than <d> / 2");
     fi;
@@ -467,8 +487,20 @@ function(d, q, k)
     # Size according to Table 2.3 of [BHR13]
     size := SizeSU(k, q) * SizeSU(d - k, q) * (q + 1);
 
+    if overgroup in ["general", "normaliser"] then
+        # e_1 and f_1 lie both in the subspace or both in its complement
+        Add(generators, GUMinusSU(d, q));
+        size := size * (q + 1);
+    fi;
+
     result := MatrixGroupWithSize(F, generators, size);
-    return CM_ConjugateToGAPUnitaryForm(result, AntidiagonalMat(d, F), F);
+    result := CM_ConjugateToGAPUnitaryForm(result, AntidiagonalMat(d, F), F);
+    if overgroup = "normaliser" then
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [zeta * IdentityMat(d, F)]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 

@@ -47,10 +47,14 @@ end);
 # We stabilise the decomposition with the summands 
 # < e_1, e_2, ..., e_m >, < e_{m + 1}, ..., e_{2m} >, ..., 
 # < e_{d - m + 1}, ..., e_d > using the form I_d.
+# With <overgroup> "general" (see CM_OvergroupArgument), return the
+# stabilizer GU(m, q) wr S_t in GU(d, q) instead; with "normaliser", its
+# product with Z(GL(d, q ^ 2)), which preserves no form.
 BindGlobal("SUNonDegenerateImprimitives",
-function(d, q, t)
+function(d, q, t, overgroup...)
     local m, F, zeta, SUChangedForm, generators, generatorOfSU, generator, C, 
     D1, D, E, result, size;
+    overgroup := CM_OvergroupArgument(overgroup);
     if t = 1 or (d mod t) <> 0 then
         ErrorNoReturn("<t> must be greater than 1 and a divisor of <d>");
     fi;
@@ -109,18 +113,36 @@ function(d, q, t)
 
     # Size according to Table 2.5 of [BHR13]
     size := SizeSU(m, q) ^ t * (q + 1) ^ (t - 1) * Factorial(t);
+
+    if overgroup in ["general", "normaliser"] then
+        # isometry of I_d of determinant zeta ^ (q - 1), of order q + 1
+        Add(generators, DiagonalMat(Concatenation([zeta ^ (q - 1)],
+                                                  List([2..d], i -> zeta ^ 0))));
+        size := size * (q + 1);
+    fi;
+
     result := MatrixGroupWithSize(F, generators, size);
-    return CM_ConjugateToGAPUnitaryForm(result, IdentityMat(d, F), F);
+    result := CM_ConjugateToGAPUnitaryForm(result, IdentityMat(d, F), F);
+    if overgroup = "normaliser" then
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [zeta * IdentityMat(d, F)]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 # Construction as in Proposition 5.5 of [HR05]
 # The decomposition stabilized is given by the summands 
 # < e_1, ..., e_{d / 2} > and < f_{d / 2}, ..., f_1 >, 
 # where (e_1, ..., e_{d / 2}, f_{d / 2}, ..., f_1) is the standard basis.
+# With <overgroup> "general" or "normaliser" (see CM_OvergroupArgument),
+# return the stabilizer GL(d / 2, q ^ 2).2 in GU(d, q), resp. its product
+# with Z(GL(d, q ^ 2)), instead.
 BindGlobal("SUIsotropicImprimitives",
-function(d, q)
+function(d, q, overgroup...)
     local F, zeta, generators, J, generatorOfSL,
     generator, C, D, size, result;
+    overgroup := CM_OvergroupArgument(overgroup);
     if not IsEvenInt(d) then
         ErrorNoReturn("<d> must be even");
     fi;
@@ -168,8 +190,21 @@ function(d, q)
 
     # Size according to Table 2.5 of [BHR13]
     size := SizeSL(d / 2, q ^ 2) * (q - 1) * 2;
+
+    if overgroup in ["general", "normaliser"] then
+        # diagonal, so it stabilizes both summands
+        Add(generators, GUMinusSU(d, q));
+        size := size * (q + 1);
+    fi;
+
     result := MatrixGroupWithSize(F, generators, size);
-    return CM_ConjugateToGAPUnitaryForm(result, AntidiagonalMat(d, F), F);
+    result := CM_ConjugateToGAPUnitaryForm(result, AntidiagonalMat(d, F), F);
+    if overgroup = "normaliser" then
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [zeta * IdentityMat(d, F)]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 # Construction as in Proposition 5.2 of [HR05]

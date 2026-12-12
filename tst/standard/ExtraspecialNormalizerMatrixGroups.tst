@@ -27,6 +27,10 @@ gap> TestExtraspecialNormalizerInSU := function(r, m, q)
 >   G := ExtraspecialNormalizerInSU(r, m, q);
 >   CheckIsSubsetSU(r ^ m, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("U", r ^ m, q, "general", G,
+>                              ExtraspecialNormalizerInSU(r, m, q, "general"));
+>   CheckOvergroupConstruction("U", r ^ m, q, "normaliser", G,
+>                              ExtraspecialNormalizerInSU(r, m, q, "normaliser"));
 > end;;
 gap> TestExtraspecialNormalizerInSU(5, 1, 4);
 gap> TestExtraspecialNormalizerInSU(2, 3, 3);
