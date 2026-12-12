@@ -3062,7 +3062,10 @@ function(n, q, opts...)
         if q = 9 then
             # 2.A7
             S := ReadAsFunction(Filename(CM_c9lib, "2a7d6f9.g"))();
-            if not normaliser then
+            if normaliser then
+                S := Group(Concatenation(GeneratorsOfGroup(S),
+                                         [Z(q) * IdentityMat(n, GF(q))]));
+            else
                 size := 5040;
                 SetSize(S, size);
             fi;

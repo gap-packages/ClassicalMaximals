@@ -188,6 +188,15 @@ gap> TestC9SubgroupsSymplecticGroupGeneric(6,5^2, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(6,11, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(6,3^2, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(6,2^2, rec(all:=false));
+
+# with normaliser: 2.A7 < Sp(6, 9) together with the scalars; CSp(6, 9)
+# fuses two classes, so the order is 5040 * 8 / 2
+gap> oldRecogInfoLevel := InfoLevel(InfoRecog);;
+gap> SetInfoLevel(InfoRecog, 0);
+gap> G := Last(C9SubgroupsSymplecticGroupGeneric(6, 9, rec(normaliser := true)));;
+gap> Size(RecogniseGroup(G)) = 5040 * 8 / 2;
+true
+gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,5, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,5, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,11, rec(all:=false));
