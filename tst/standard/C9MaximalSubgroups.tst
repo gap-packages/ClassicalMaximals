@@ -196,6 +196,18 @@ gap> TestC9SubgroupsSymplecticGroupGeneric(8,5, rec(novelties:=true, all:=false)
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,5, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,11, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,2, rec(all:=false));
+
+# with normaliser: L2(q^3).3 < Sp(8, q) preserves the symplectic form up to
+# scalars
+gap> oldRecogInfoLevel := InfoLevel(InfoRecog);;
+gap> SetInfoLevel(InfoRecog, 0);
+gap> G := Last(C9SubgroupsSymplecticGroupGeneric(8, 5, rec(normaliser := true)));;
+gap> M := StandardForm("S", 8, 5);;
+gap> ForAll(GeneratorsOfGroup(G), g -> g * M * TransposedMat(g) in List(GF(5), x -> x * M));
+true
+gap> Size(RecogniseGroup(G)) = SizeSL(2, 5 ^ 3) * 3 * 4;
+true
+gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
 gap> TestC9SubgroupsSymplecticGroupGeneric(10,7, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(10,7, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(10,5^2, rec(all:=false));
