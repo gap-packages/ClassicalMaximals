@@ -206,6 +206,14 @@ gap> TestC9SubgroupsSymplecticGroupGeneric(12,7, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(12,3, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(12,2, rec(all:=false));
 
+# with normaliser: the normalisers in CSp(n, q), of order |H| (q - 1) / c
+gap> oldRecogInfoLevel := InfoLevel(InfoRecog);;
+gap> SetInfoLevel(InfoRecog, 0);
+gap> G := Last(C9SubgroupsSymplecticGroupGeneric(6, 9, rec(normaliser := true)));;
+gap> Size(RecogniseGroup(G)) = 5040 * 8 / 2;
+true
+gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
+
 # In characteristic 2, L2(11) and L2(13) fix a quadratic form, so they lie
 # in O-(12, q) and are not maximal in Sp(12, q).
 gap> List(C9SubgroupsSymplecticGroupGeneric(12, 2^2), Size);
