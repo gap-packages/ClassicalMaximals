@@ -315,11 +315,33 @@ function(d, q)
     return CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
 end);
 
+# Return a similitude of multiplier zeta := PrimitiveRoot(GF(q)), q odd, of
+# the form diag(zeta, 1, ..., 1) of even dimension m, or of the identity form
+# if <squareDiscriminant> is true.
+BindGlobal("CM_DiagonalFormSimilitude",
+function(m, q, squareDiscriminant)
+    local field, zeta, ab, E;
+
+    field := GF(q);
+    zeta := PrimitiveRoot(field);
+    ab := SolveQuadraticCongruence(zeta, q);
+    # a ^ 2 + b ^ 2 = zeta
+    E := KroneckerProduct(IdentityMat(m / 2, field), [[ab.a, ab.b], [ab.b, -ab.a]]);
+    if not squareDiscriminant then
+        E{[1, 2]}{[1, 2]} := AntidiagonalMat([zeta, One(field)], field);
+    fi;
+    return E;
+end);
+
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the decomposition there.
 # Construction as in Lemmata 5.2 and 5.3 of [HR10]
 BindGlobal("OmegaNonDegenerateImprimitives",
-function(epsilon, d, q, epsilon_0, t)
+function(epsilon, d, q, epsilon_0, t, overgroup...)
     local m, field, one, gens, perm, size, Q, Qm, orthogonalGens,
-    P, squareDiscriminant, G, OmegaGen, A, S, s, result;
+    P, squareDiscriminant, G, OmegaGen, A, S, s, result, BlockDiagonal,
+    extra, index;
 
     if epsilon = 0 then
         if IsEvenInt(d) then
@@ -481,13 +503,62 @@ function(epsilon, d, q, epsilon_0, t)
     fi;
 
     result := MatrixGroupWithSize(field, gens, size);
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The stabilizer in GO is GO(epsilon_0, m, q) wr Sym(t); a similitude needs
+    # one of the same multiplier on each summand.
+    BlockDiagonal := function(A)
+        local x;
+        x := IdentityMat(d, field);
+        x{[1..m]}{[1..m]} := A;
+        return x;
+    end;
+    extra := [];
+    index := 1;
+    if m = 1 then
+        # the monomial matrices of determinant 1; a transposition times a
+        # reflection has spinor norm 2
+        if q mod 8 in [3, 5] then
+            Add(extra, PermutationMat((1, 2), d, field) * BlockDiagonal(-IdentityMat(1, field)));
+            index := 2;
+        fi;
+        if overgroup in ["general", "normaliser"] then
+            Add(extra, BlockDiagonal(-IdentityMat(1, field)));
+            index := 2 * index;
+        fi;
+    else
+        Add(extra, BlockDiagonal(orthogonalGens.S));
+        index := 2;
+        if overgroup in ["general", "normaliser"] and IsOddInt(q) then
+            Add(extra, BlockDiagonal(orthogonalGens.G));
+            index := 2 * index;
+        fi;
+    fi;
+    if overgroup = "normaliser" then
+        Add(extra, PrimitiveRoot(field) * IdentityMat(d, field));
+        index := index * (q - 1) / Gcd(2, q - 1);
+        if IsOddInt(q) and IsEvenInt(m) then
+            Add(extra, KroneckerProduct(IdentityMat(t, field),
+                                        CM_DiagonalFormSimilitude(m, q, squareDiscriminant)));
+            index := 2 * index;
+        fi;
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the two totally singular d / 2-spaces there.
 # Construction as in Lemma 5.4 of [HR10]
 BindGlobal("OmegaIsotropicImprimitives",
-function(d, q)
-    local m, field, gcd, gens, linearGens, L, AorB, size, result;
+function(d, q, overgroup...)
+    local m, field, gcd, gens, linearGens, L, AorB, size, result, zeta, extra,
+    index;
 
     if IsOddInt(d) then
         ErrorNoReturn("<d> must be even");
@@ -517,14 +588,49 @@ function(d, q)
     fi;
 
     result := MatrixGroupWithSize(field, gens, size);
-    return CM_ConjugateToGAPOrthogonalForm(result, 1, StandardOrthogonalForm(1, d, q).Q, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, 1, StandardOrthogonalForm(1, d, q).Q, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The two spaces lie in the same family if and only if m is even. The
+    # stabilizer of each is GL(m, q), of spinor norm the determinant, and the
+    # antidiagonal matrix swaps them; for m odd it swaps the families, so it
+    # lies in GO \ SO for q odd and in SO \ Omega for q even.
+    zeta := PrimitiveRoot(field);
+    extra := [];
+    index := 1;
+    if IsOddInt(q) then
+        L := linearGens.L2;
+        AorB := IdentityMat(d, field);
+        AorB{[1..m]}{[1..m]} := L;
+        AorB{[m + 1..d]}{[m + 1..d]} := RotateMat(TransposedMat(L ^ -1));
+        Add(extra, AorB);
+        index := 2;
+    fi;
+    if IsOddInt(m) and (IsEvenInt(q) or overgroup in ["general", "normaliser"]) then
+        Add(extra, AntidiagonalMat(d, field));
+        index := 2 * index;
+    fi;
+    if overgroup = "normaliser" then
+        # multiplier zeta
+        Add(extra, DiagonalMat(Concatenation(ListWithIdenticalEntries(m, zeta),
+                                             ListWithIdenticalEntries(m, zeta ^ 0))));
+        index := index * (q - 1);
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the decomposition there.
 # Construction as in Lemma 5.5 of [HR10]
 BindGlobal("OmegaNonIsometricImprimitives",
-function(epsilon, d, q)
+function(epsilon, d, q, overgroup...)
     local m, field, gens, Q, orthogonalGens_1, orthogonalGens_2,
-    gen_1, gen_2, A, S_1, S_2, result;
+    gen_1, gen_2, A, S_1, S_2, result, zeta, E, X, extra, index;
 
     if not epsilon in [-1, 1] then
         ErrorNoReturn("<epsilon> must be -1 or 1");
@@ -575,5 +681,38 @@ function(epsilon, d, q)
     Add(gens, S_2);
 
     result := MatrixGroupWithSize(field, gens, SizeSO(0, m, q) ^ 2);
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The stabilizer in GO is GO(0, m, q) ^ 2, as the summands are not
+    # isometric; but similitudes of non-square multiplier swap them.
+    extra := [];
+    A := IdentityMat(d, field);
+    A{[1..m]}{[1..m]} := orthogonalGens_1.S;
+    Add(extra, A);
+    index := 2;
+    if overgroup in ["general", "normaliser"] then
+        A := IdentityMat(d, field);
+        A{[1..m]}{[1..m]} := orthogonalGens_1.G;
+        Add(extra, A);
+        index := 2 * index;
+    fi;
+    if overgroup = "normaliser" then
+        # The summands have the forms I and diag(zeta, 1, ..., 1); X maps
+        # each to the other, with multiplier zeta.
+        zeta := PrimitiveRoot(field);
+        E := CM_DiagonalFormSimilitude(m - 1, q, true);
+        X := NullMat(d, d, field);
+        X[1, m + 1] := One(field);
+        X{[2..m]}{[m + 2..d]} := E;
+        X[m + 1, 1] := zeta;
+        X{[m + 2..d]}{[2..m]} := E;
+        Append(extra, [X, zeta * IdentityMat(d, field)]);
+        index := index * (q - 1);
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);

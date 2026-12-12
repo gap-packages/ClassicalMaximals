@@ -122,5 +122,20 @@ Error, <m> must be at least 5 + <epsilon>
 gap> OrthogonalEvenTensorInducedDecompositionStabilizerInOmega(1, 6, 1, 3);
 Error, <t> must be at least 2
 
+# Overgroup options of the orthogonal constructions, on small cases, since
+# CheckNormalises tests membership
+gap> CheckOmegaOvergroups := function(type, n, q, construction, arguments)
+>   local G, option;
+>   G := CallFuncList(construction, arguments);
+>   for option in CM_OvergroupOptions do
+>     CheckOvergroupConstruction(type, n, q, option, G,
+>                                CallFuncList(construction, Concatenation(arguments, [option])));
+>   od;
+> end;;
+gap> CheckOmegaOvergroups("O+", 16, 3, SymplecticTensorInducedDecompositionStabilizerInOmega, [4, 2, 3]);
+gap> CheckOmegaOvergroups("O+", 8, 4, SymplecticTensorInducedDecompositionStabilizerInOmega, [2, 3, 4]);
+gap> CheckOmegaOvergroups("O", 9, 5, OrthogonalOddTensorInducedDecompositionStabilizerInOmega, [3, 2, 5]);
+gap> CheckOmegaOvergroups("O+", 16, 3, OrthogonalEvenTensorInducedDecompositionStabilizerInOmega, [-1, 4, 2, 3]);
+
 #
 gap> STOP_TEST("TensorInducedMatrixGroups.tst", 0);

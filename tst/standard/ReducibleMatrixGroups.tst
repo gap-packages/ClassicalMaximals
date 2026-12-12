@@ -218,6 +218,32 @@ Error, <d> must be even
 gap> OmegaStabilizerOfNonSingularVector(-1, 2, 4);
 Error, <d> must be greater than 2
 
+# Overgroup options of the orthogonal constructions, on small cases, since
+# CheckNormalises tests membership
+gap> CheckOmegaOvergroups := function(type, n, q, construction, arguments)
+>   local G, option;
+>   G := CallFuncList(construction, arguments);
+>   for option in CM_OvergroupOptions do
+>     CheckOvergroupConstruction(type, n, q, option, G,
+>                                CallFuncList(construction, Concatenation(arguments, [option])));
+>   od;
+> end;;
+gap> CheckOmegaOvergroups("O", 5, 3, OmegaStabilizerOfIsotropicSubspace, [0, 5, 3, 1]);
+gap> CheckOmegaOvergroups("O", 5, 5, OmegaStabilizerOfIsotropicSubspace, [0, 5, 5, 2]);
+gap> CheckOmegaOvergroups("O+", 6, 5, OmegaStabilizerOfIsotropicSubspace, [1, 6, 5, 3]);
+gap> CheckOmegaOvergroups("O+", 6, 3, OmegaStabilizerOfIsotropicSubspace, [1, 6, 3, 1]);
+gap> CheckOmegaOvergroups("O-", 6, 3, OmegaStabilizerOfIsotropicSubspace, [-1, 6, 3, 2]);
+gap> CheckOmegaOvergroups("O+", 6, 4, OmegaStabilizerOfIsotropicSubspace, [1, 6, 4, 3]);
+gap> CheckOmegaOvergroups("O-", 6, 4, OmegaStabilizerOfIsotropicSubspace, [-1, 6, 4, 1]);
+gap> CheckOmegaOvergroups("O", 5, 5, OmegaStabilizerOfNonDegenerateSubspace, [0, 5, 5, 1, 1]);
+gap> CheckOmegaOvergroups("O+", 6, 5, OmegaStabilizerOfNonDegenerateSubspace, [1, 6, 5, 0, 1]);
+gap> CheckOmegaOvergroups("O-", 6, 3, OmegaStabilizerOfNonDegenerateSubspace, [-1, 6, 3, 0, 1]);
+gap> CheckOmegaOvergroups("O+", 8, 3, OmegaStabilizerOfNonDegenerateSubspace, [1, 8, 3, -1, 2]);
+gap> CheckOmegaOvergroups("O-", 6, 5, OmegaStabilizerOfNonDegenerateSubspace, [-1, 6, 5, 1, 2]);
+gap> CheckOmegaOvergroups("O-", 6, 4, OmegaStabilizerOfNonDegenerateSubspace, [-1, 6, 4, 1, 2]);
+gap> CheckOmegaOvergroups("O+", 6, 4, OmegaStabilizerOfNonSingularVector, [1, 6, 4]);
+gap> CheckOmegaOvergroups("O-", 6, 2, OmegaStabilizerOfNonSingularVector, [-1, 6, 2]);
+
 #
 gap> SetInfoLevel(InfoOrb, oldOrbInfoLevel);
 gap> STOP_TEST("ReducibleMatrixGroups.tst", 0);

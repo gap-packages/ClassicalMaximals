@@ -276,10 +276,14 @@ function(m, t, q)
     return CM_ConjugateToGAPSymplecticForm(result, formMatrix, field);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the tensor decomposition there.
 # Construction as in Lemma 10.3 in [HR10]
 BindGlobal("SymplecticTensorInducedDecompositionStabilizerInOmega",
-function(m, t, q)
-    local field, one, evilCase, size, gens, I, D, result, d, l, Q, gen, F;
+function(m, t, q, overgroup...)
+    local field, one, evilCase, size, gens, I, D, result, d, l, Q, gen, F,
+    swap, extra, index;
 
     if IsOddInt(m) then
         ErrorNoReturn("<m> must be even");
@@ -353,13 +357,48 @@ function(m, t, q)
     fi;
 
     result := MatrixGroupWithSize(field, gens, size);
-    return CM_ConjugateToGAPOrthogonalForm(result, 1, Q, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, 1, Q, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The stabilizer in GO is Sp(m, q) \otimes ... \otimes Sp(m, q), with the
+    # products of symplectic similitudes of multiplier 1, extended by
+    # Sym(t). It lies in SO, except for the transpositions when t = 2 and
+    # m mod 4 = 2.
+    D := NormSpMinusSp(m, q);
+    extra := [];
+    index := 1;
+    if evilCase then
+        swap := PermutationMat(PermList(List([0..m ^ 2 - 1], i -> (i mod m) * m + QuoInt(i, m) + 1)),
+                               m ^ 2, field);
+        if IsOddInt(q) then
+            Add(extra, KroneckerProduct(D, D ^ -1));
+            index := 2;
+        fi;
+        if IsEvenInt(q) or overgroup in ["general", "normaliser"] then
+            Add(extra, swap);
+            index := 2 * index;
+        fi;
+    fi;
+    if overgroup = "normaliser" then
+        # multiplier zeta
+        Add(extra, KroneckerProduct(D, IdentityMat(m ^ (t - 1), field)));
+        index := index * (q - 1);
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the tensor decomposition there.
 # Construction as in Lemma 10.4 in [HR10]
 BindGlobal("OrthogonalOddTensorInducedDecompositionStabilizerInOmega",
-function(m, t, q)
-    local field, orthogonalGens, symmetricGroup, gens, I, S, T, _, F, result;
+function(m, t, q, overgroup...)
+    local field, orthogonalGens, symmetricGroup, gens, I, S, T, _, F, result,
+    extra, index;
 
     if IsEvenInt(m) then
         ErrorNoReturn("<m> must be odd");
@@ -425,15 +464,37 @@ function(m, t, q)
 
     # Size according to Table 2.10 of [BHR13]
     result := MatrixGroupWithSize(field, gens, 2 ^ (t - 1) * SizeOmega(0, m, q) ^ t * Factorial(t));
-    return CM_ConjugateToGAPOrthogonalForm(result, 0, F / 2, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, 0, F / 2, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The stabilizer in SO is SO(m, q) TWr Sym(t), up to signs of the
+    # permutations; S completes it.
+    extra := [S];
+    index := 2;
+    if overgroup in ["general", "normaliser"] then
+        Add(extra, -IdentityMat(m ^ t, field));
+        index := 2 * index;
+    fi;
+    if overgroup = "normaliser" then
+        Add(extra, PrimitiveRoot(field) * IdentityMat(m ^ t, field));
+        index := index * (q - 1) / 2;
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the tensor decomposition there.
 # Construction as in Lemma 10.5 in [HR10]
 BindGlobal("OrthogonalEvenTensorInducedDecompositionStabilizerInOmega",
-function(epsilon, m, t, q)
+function(epsilon, m, t, q, overgroup...)
     local d, field, zeta, I, squareDiscriminant, F, orthogonalGens,
     symmetricGroupGensAsMatrices, gens, SOGen, one, xi, alpha, beta,
-    A, E, size, P, G, _, result;
+    A, E, size, P, G, _, result, E_0, IdentityRest, extra, index;
 
     if IsOddInt(m) then
         ErrorNoReturn("<m> must be even");
@@ -498,6 +559,7 @@ function(epsilon, m, t, q)
     if not squareDiscriminant then
         E{[1, 2]}{[1, 2]} := AntidiagonalMat([zeta, one], field);
     fi;
+    E_0 := E;
 
     # Size according to Table 2.10 of [BHR13], we have to add some
     # additional factors in the casework below
@@ -554,5 +616,29 @@ function(epsilon, m, t, q)
     fi;
 
     result := MatrixGroupWithSize(field, gens, size);
-    return CM_ConjugateToGAPOrthogonalForm(result, 1, F / 2, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, 1, F / 2, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The stabilizer in GO is GO(epsilon, m, q) TWr Sym(t), with the products
+    # of similitudes of multiplier 1. It lies in SO, except for the
+    # transpositions when t = 2 and m mod 4 = 2.
+    IdentityRest := IdentityMat(m ^ (t - 2), field);
+    extra := [KroneckerProduct(KroneckerProduct(orthogonalGens.G, I), IdentityRest),
+              KroneckerProduct(KroneckerProduct(E_0, E_0 ^ -1), IdentityRest)];
+    index := SizeGO(epsilon, m, q) ^ t * Factorial(t) / size;
+    if overgroup = "special" and t = 2 and m mod 4 = 2 then
+        index := index / 2;
+    else
+        Add(extra, P);
+    fi;
+    if overgroup = "normaliser" then
+        # multiplier zeta
+        Add(extra, KroneckerProduct(E_0, IdentityMat(m ^ (t - 1), field)));
+        index := index * (q - 1);
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
