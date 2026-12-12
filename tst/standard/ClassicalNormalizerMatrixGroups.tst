@@ -52,6 +52,8 @@ gap> TestOrthogonalInSp := function(epsilon, n, q)
 >   G := OrthogonalInSp(epsilon, n, q);
 >   CheckIsSubsetSp(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("S", n, q, "normaliser", G,
+>                              OrthogonalInSp(epsilon, n, q, "normaliser"));
 > end;;
 gap> TestOrthogonalInSp(1, 4, 8);
 gap> TestOrthogonalInSp(-1, 6, 2);

@@ -44,6 +44,8 @@ gap> TestSpIsotropicImprimitives := function(n, q)
 >   G := SpIsotropicImprimitives(n, q);
 >   CheckIsSubsetSp(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("S", n, q, "normaliser", G,
+>                              SpIsotropicImprimitives(n, q, "normaliser"));
 > end;;
 gap> TestSpIsotropicImprimitives(4, 3);
 gap> TestSpIsotropicImprimitives(4, 7);
@@ -62,6 +64,8 @@ gap> TestSpNonDegenerateImprimitives := function(n, q, t)
 >   G := SpNonDegenerateImprimitives(n, q, t);
 >   CheckIsSubsetSp(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("S", n, q, "normaliser", G,
+>                              SpNonDegenerateImprimitives(n, q, t, "normaliser"));
 > end;;
 gap> TestSpNonDegenerateImprimitives(4, 2, 2);
 gap> TestSpNonDegenerateImprimitives(6, 5, 3);
@@ -73,6 +77,23 @@ gap> SpNonDegenerateImprimitives(3, 3, 3);
 Error, <d> must be even
 gap> SpNonDegenerateImprimitives(4, 3, 3);
 Error, <t> must divide <d>
+
+# novelties under the graph automorphism of Sp(4, 2 ^ e)
+gap> TestSp4OrthogonalImprimitives := function(epsilon, q)
+>   local G;
+>   G := Sp4OrthogonalImprimitives(epsilon, q);
+>   CheckIsSubsetSp(4, q, G);
+>   CheckSize(G);
+>   CheckOvergroupConstruction("S", 4, q, "normaliser", G,
+>                              Sp4OrthogonalImprimitives(epsilon, q, "normaliser"));
+> end;;
+gap> TestSp4OrthogonalImprimitives(1, 8);
+gap> TestSp4OrthogonalImprimitives(-1, 4);
+gap> TestSp4OrthogonalImprimitives(-1, 8);
+gap> Sp4OrthogonalImprimitives(0, 4);
+Error, <epsilon> must be -1 or 1
+gap> Sp4OrthogonalImprimitives(1, 3);
+Error, <q> must be even
 gap> SpNonDegenerateImprimitives(6, 3, 2);
 Error, <m> = <d> / <t> must be even
 
