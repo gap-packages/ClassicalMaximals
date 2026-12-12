@@ -166,7 +166,7 @@ CheckSesquilinearForm := function(G, q)
   fi;
 end;
 
-CheckIsSubsetSL := function(n, q, G)
+CheckIsSubsetGL := function(n, q, G)
   local m;
   m := DimensionOfMatrixGroup(G);
   if m <> n then
@@ -175,6 +175,11 @@ CheckIsSubsetSL := function(n, q, G)
   if not IsSubset(GF(q), FieldOfMatrixGroup(G)) then
     Error("matrix group: entries not in GF(", q, ")");
   fi;
+  CheckGeneratorsInvertible(G);
+end;
+
+CheckIsSubsetSL := function(n, q, G)
+  CheckIsSubsetGL(n, q, G);
   CheckGeneratorsSpecial(G);
 end;
 
@@ -286,6 +291,104 @@ NrCheckedMaximals := function(type, n, q, opts...)
   L := CallFuncList(ClassicalMaximalsGeneric, Concatenation([type, n, q], opts));
   for G in L do
     CheckIsSubsetClassicalGroup(type, n, q, G);
+  od;
+  return Length(L);
+end;
+
+# the scalar a with A = a * B, or fail
+FormScalar := function(A, B)
+  local pos, a;
+  A := List(A, List);
+  B := List(B, List);
+  pos := PositionNonZero(Flat(B));
+  a := Flat(A)[pos] / Flat(B)[pos];
+  if A <> a * B then
+    return fail;
+  fi;
+  return a;
+end;
+
+# Verify that G lies in the group X of <option> (see CM_OvergroupIndex) for
+# the quasisimple group of <type>: G preserves the standard form, up to a
+# scalar for "normaliser", and has determinant 1 for "special".
+CheckIsSubsetOvergroup := function(type, n, q, option, G)
+  local field, M, g, image, a;
+  if type = "U" then
+    field := GF(q ^ 2);
+  else
+    field := GF(q);
+  fi;
+  CheckIsSubsetGL(n, Size(field), G);
+  if option = "special" then
+    CheckGeneratorsSpecial(G);
+  fi;
+  if type = "L" then
+    return;
+  fi;
+
+  M := StandardForm(type, n, q);
+  for g in GeneratorsOfGroup(G) do
+    if type = "U" then
+      image := g * M * HermitianConjugate(g, q);
+    elif type in ["O", "O+", "O-"] and IsEvenInt(q) then
+      image := UpperTriangularQuadraticForm(g * M * TransposedMat(g));
+    else
+      image := g * M * TransposedMat(g);
+    fi;
+    a := FormScalar(image, M);
+    if a = fail or (option <> "normaliser" and not IsOne(a)) then
+      Error("a generator does not preserve the form as <option> requires");
+    fi;
+  od;
+end;
+
+# Verify that N normalises H. Uses membership in H, so only for small H.
+CheckNormalises := function(N, H)
+  if not ForAll(GeneratorsOfGroup(N),
+                g -> ForAll(GeneratorsOfGroup(H), h -> h ^ g in H)) then
+    Error("N does not normalise H");
+  fi;
+end;
+
+# Compare the orders of the groups in L with the sorted list <expected>,
+# e.g. Magma's orders for the same call.
+CheckOrders := function(L, expected)
+  local orders;
+  orders := SortedList(List(L, Size));
+  if orders <> expected then
+    Error("orders ", orders, ", expected ", expected);
+  fi;
+end;
+
+# ClassicalMaximalsGeneric with an overgroup option, each result checked
+# against the result without that option in the same position: it lies in
+# the overgroup X, has the right stored size, its order is that of the
+# latter times a divisor of |X : G| and, if <normalises> is true, it
+# normalises the latter. C9 reduces a lattice anew for each call, so there
+# it normalises only a conjugate. Returns the number of results.
+NrCheckedOvergroupMaximals := function(type, n, q, opts, normalises)
+  local option, plain, L, L0, i, index;
+  option := Last(Filtered(CM_OvergroupOptions,
+                          name -> IsBound(opts.(name)) and opts.(name)));
+  plain := ShallowCopy(opts);
+  for i in CM_OvergroupOptions do
+    Unbind(plain.(i));
+  od;
+  L := ClassicalMaximalsGeneric(type, n, q, opts);
+  L0 := ClassicalMaximalsGeneric(type, n, q, plain);
+  if Length(L) <> Length(L0) then
+    Error("lengths differ: ", Length(L), " with options, ", Length(L0), " without");
+  fi;
+  for i in [1..Length(L)] do
+    CheckIsSubsetOvergroup(type, n, q, option, L[i]);
+    CheckSize(L[i]);
+    index := Size(L[i]) / Size(L0[i]);
+    if not IsInt(index) or not IsInt(CM_OvergroupIndex(type, n, q, option) / index) then
+      Error("result ", i, ": index ", index, " does not divide |X : G|");
+    fi;
+    if normalises then
+      CheckNormalises(L[i], L0[i]);
+    fi;
   od;
   return Length(L);
 end;
