@@ -103,9 +103,11 @@ function(d1, d2, q)
     return CM_ConjugateToGAPUnitaryForm(result, IdentityMat(d, F), F);
 end);
 
+# With <overgroup> "normaliser" (see CM_OvergroupArgument), return its
+# normaliser in CSp(d1 * d2, q).
 # Construction as in Proposition 7.2 of [HR05]
 BindGlobal("TensorProductStabilizerInSp",
-function(epsilon, d1, d2, q)
+function(epsilon, d1, d2, q, overgroup...)
     local field, one, I_d1, I_d2, gens, size, Spgen, orthogonalGens, SOgen, Z_1, Z,
     E, standardSymplecticForm, standardBilinearForm, formMatrix, result;
 
@@ -180,7 +182,15 @@ function(epsilon, d1, d2, q)
     
     formMatrix := LiftFormsToTensorProduct([standardSymplecticForm, standardBilinearForm], field);
     result := MatrixGroupWithSize(field, gens, size);
-    return CM_ConjugateToGAPSymplecticForm(result, formMatrix, field);
+    result := CM_ConjugateToGAPSymplecticForm(result, formMatrix, field);
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # a similitude with primitive multiplier on the symplectic factor
+        Z := KroneckerProduct(NormSpMinusSp(d1, q), I_d2);
+        return MatrixGroupWithSize(field, Concatenation(GeneratorsOfGroup(result),
+                                                        [Z ^ result!.baseChangeMatrix]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 # Construction as in Lemma 7.3 of [HR10]

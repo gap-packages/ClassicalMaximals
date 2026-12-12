@@ -79,11 +79,19 @@ gap> TestSubfieldSp := function(n, p, e, f)
 >   G := SubfieldSp(n, p, e, f);
 >   CheckIsSubsetSp(n, p ^ e, G);
 >   CheckSize(G);
+>   # for p ^ f = 2, membership in G fails: GAP compares equal matrices
+>   # in GF2 and 8-bit representation as unequal
+>   if p ^ f > 2 then
+>     CheckOvergroupConstruction("S", n, p ^ e, "normaliser", G,
+>                                SubfieldSp(n, p, e, f, "normaliser"));
+>   fi;
 > end;;
 gap> TestSubfieldSp(6, 2, 2, 1);
 gap> TestSubfieldSp(4, 3, 2, 1);
 gap> TestSubfieldSp(4, 3, 4, 2);
 gap> TestSubfieldSp(4, 7, 2, 1);
+gap> TestSubfieldSp(4, 3, 3, 1);
+gap> TestSubfieldSp(4, 2, 4, 2);
 
 # Test error handling
 gap> SubfieldSp(3, 2, 2, 1);

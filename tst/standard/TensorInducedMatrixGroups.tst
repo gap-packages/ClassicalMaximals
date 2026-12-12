@@ -33,6 +33,8 @@ gap> TestTensorInducedDecompositionStabilizerInSp := function(m, t, q)
 >   G := TensorInducedDecompositionStabilizerInSp(m, t, q);
 >   CheckIsSubsetSp(m ^ t, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("S", m ^ t, q, "normaliser", G,
+>                              TensorInducedDecompositionStabilizerInSp(m, t, q, "normaliser"));
 > end;;
 gap> TestTensorInducedDecompositionStabilizerInSp(2, 3, 7);
 gap> TestTensorInducedDecompositionStabilizerInSp(4, 3, 3);

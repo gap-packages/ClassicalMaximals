@@ -528,9 +528,11 @@ function(d, q, s)
     return ConjugateToStandardForm(result, "U", F);
 end);
 
+# With <overgroup> "normaliser" (see CM_OvergroupArgument), return its
+# normaliser in CSp(d, q).
 # Construction as in Proposition 6.4 of [HR05]
 BindGlobal("SymplecticSemilinearSp",
-function(d, q, s)
+function(d, q, s, overgroup...)
     local F, gammaL1, As, Bs, m, omega, AandB, C, i, range, generators, size,
     standardForm, formMatrix, B, j, u, v, result;
     if d mod s <> 0 or not IsPrime(s) then
@@ -568,15 +570,25 @@ function(d, q, s)
     standardForm := AntidiagonalHalfOneMat(d / s, F);
     formMatrix := TakeTraceOfSesquilinearForm(standardForm, q, s, "S-S");
     result := MatrixGroupWithSize(F, generators, size);
+    result := CM_ConjugateToGAPSymplecticForm(result, formMatrix, F);
 
-    return CM_ConjugateToGAPSymplecticForm(result, formMatrix, F);
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # the image of a diagonal similitude of <standardForm> over GF(q ^ s)
+        # with multiplier in GF(q), which commutes with C
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [NormSpMinusSp(d, q) ^ result!.baseChangeMatrix]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
+# With <overgroup> "normaliser" (see CM_OvergroupArgument), return its
+# normaliser in CSp(d, q).
 # Construction as in Proposition 6.5 of [HR05]
 BindGlobal("UnitarySemilinearSp",
-function(d, q)
+function(d, q, overgroup...)
     local F, gammaL1, A2, B2, omega, AandB, i, m, C, j, 
-    range, generators, size, standardForm, formMatrix, result;
+    range, generators, size, standardForm, formMatrix, result, A;
     if d mod 2 <> 0 then
         ErrorNoReturn("<d> must be divisible by 2");
     fi;
@@ -617,8 +629,48 @@ function(d, q)
     standardForm := omega ^ ((q + 1) / 2) * InvariantSesquilinearForm(GU(d / 2, q)).matrix;
     formMatrix := TakeTraceOfSesquilinearForm(standardForm, q, 2, "U-S");
     result := MatrixGroupWithSize(F, generators, size);
+    result := CM_ConjugateToGAPSymplecticForm(result, formMatrix, F);
 
-    return CM_ConjugateToGAPSymplecticForm(result, formMatrix, F);
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # the image of a primitive scalar of GF(q ^ 2), a similitude with
+        # multiplier its norm, a primitive element of GF(q)
+        A := IdentityMat(d, F);
+        for j in [0..d / 2 - 1] do
+            A{[2 * j + 1, 2 * j + 2]}{[2 * j + 1, 2 * j + 2]} := A2;
+        od;
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [A ^ result!.baseChangeMatrix]),
+                                   size * (q - 1));
+    fi;
+    return result;
+end);
+
+# Return the subgroup (q ^ 2 + 1):4 of Sp(4, q), q even, the intersection
+# with Sp(4, q) of Gamma L(1, q ^ 4): the elements of norm 1 over GF(q ^ 2)
+# and the Galois group of GF(q ^ 4) over GF(q). With <overgroup> "normaliser"
+# (see CM_OvergroupArgument), return its normaliser in CSp(4, q). A novelty
+# under the graph automorphism, cf. Table 8.14 of [BHR13].
+# Construction as in NoveltySemilin of Magma
+BindGlobal("GammaL1MeetSp4",
+function(q, overgroup...)
+    local F, gammaL1, result, size;
+    if IsOddInt(q) then
+        ErrorNoReturn("<q> must be even");
+    fi;
+    F := GF(q);
+    gammaL1 := MatricesInducingGaloisGroupOfGFQToSOverGFQ(4, q);
+    size := 4 * (q ^ 2 + 1);
+    result := MatrixGroupWithSize(F, [gammaL1.A ^ (q ^ 2 - 1), gammaL1.B], size);
+    # the group is absolutely irreducible, so it preserves a unique
+    # symplectic form up to a scalar
+    result := ConjugateToStandardForm(result, "S", F);
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # CSp(4, q) = Sp(4, q) x Z(GL(4, q)) for q even
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [PrimitiveRoot(F) * IdentityMat(4, F)]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 # For a quadratic form Q on the vector space GF(q ^ s) ^ (d / s) given 

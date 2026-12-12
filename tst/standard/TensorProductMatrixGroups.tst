@@ -35,6 +35,8 @@ gap> TestTensorProductStabilizerInSp := function(epsilon, d1, d2, q)
 >   G := TensorProductStabilizerInSp(epsilon, d1, d2, q);
 >   CheckIsSubsetSp(d1 * d2, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("S", d1 * d2, q, "normaliser", G,
+>                              TensorProductStabilizerInSp(epsilon, d1, d2, q, "normaliser"));
 > end;;
 gap> TestTensorProductStabilizerInSp(0, 2, 3, 3);
 gap> TestTensorProductStabilizerInSp(0, 4, 3, 5);

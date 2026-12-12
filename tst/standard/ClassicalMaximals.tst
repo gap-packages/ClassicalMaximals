@@ -1150,6 +1150,27 @@ gap> NrCheckedMaximals("S", 10, 7, rec( all := false ));
 gap> NrCheckedMaximals("S", 12, 11, rec( all := false ));
 20
 
+# Overgroup options for type S, classes C1-C8; C5 over GF(2) is left out
+# since membership in it fails in GAP (see SubfieldMatrixGroups.tst)
+gap> NrCheckedOvergroupMaximals("S", 4, 5, rec(classes := [1..8], normaliser := true), true);
+7
+gap> NrCheckedOvergroupMaximals("S", 4, 7, rec(classes := [1..8], normaliser := true), true);
+8
+gap> NrCheckedOvergroupMaximals("S", 4, 9, rec(classes := [1..8], normaliser := true), true);
+8
+gap> NrCheckedOvergroupMaximals("S", 4, 16, rec(classes := [1..8], normaliser := true), true);
+7
+gap> NrCheckedOvergroupMaximals("S", 4, 16, rec(classes := [1..8], normaliser := true, all := false), true);
+4
+gap> NrCheckedOvergroupMaximals("S", 6, 3, rec(classes := [1..8], normaliser := true), true);
+8
+gap> NrCheckedOvergroupMaximals("S", 6, 5, rec(classes := [1..8], normaliser := true), true);
+9
+gap> NrCheckedOvergroupMaximals("S", 8, 3, rec(classes := [1..8], normaliser := true), true);
+12
+gap> NrCheckedOvergroupMaximals("S", 4, 8, rec(novelties := true, normaliser := true), true);
+4
+
 #
 gap> NrCheckedMaximals("O", 3, 11, rec( all := false ));
 3

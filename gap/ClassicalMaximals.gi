@@ -2764,26 +2764,30 @@ end);
 
 BindGlobal("C1SubgroupsSymplecticGroupGeneric",
 function(n, q, opts...)
-    local result, all;
+    local result, all, overgroup;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
+    overgroup := CM_OvergroupOption(opts);
 
     # type P_k subgroups
     if n = 4 and IsEvenInt(q) and not all then
-        return [SpStabilizerOfIsotropicSubspace(n, q, 1)];
+        return [SpStabilizerOfIsotropicSubspace(n, q, 1, overgroup)];
     fi;
-    result := List([1..QuoInt(n, 2)], k -> SpStabilizerOfIsotropicSubspace(n, q, k));
+    result := List([1..QuoInt(n, 2)], k -> SpStabilizerOfIsotropicSubspace(n, q, k, overgroup));
 
     # type Sp(2 * k, q) _|_ Sp(n - 2 * k, q) subgroups
-    Append(result, List([1..QuoInt(n - 2, 4)], k -> SpStabilizerOfNonDegenerateSubspace(n, q, k)));
+    Append(result, List([1..QuoInt(n - 2, 4)],
+                        k -> SpStabilizerOfNonDegenerateSubspace(n, q, k, overgroup)));
     return result;
 end);
 
 BindGlobal("C2SubgroupsSymplecticGroupGeneric",
 function(n, q, opts...)
-    local result, divisorListOfn, t;
-    
+    local result, divisorListOfn, t, overgroup;
+
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
     result := [];
 
     divisorListOfn := List(DivisorsInt(n));
@@ -2797,13 +2801,13 @@ function(n, q, opts...)
     # type Sp(m, q) \wr Sym(t) subgroups
     for t in divisorListOfn do
         if IsEvenInt(QuoInt(n, t)) then
-            Add(result, SpNonDegenerateImprimitives(n, q, t));
+            Add(result, SpNonDegenerateImprimitives(n, q, t, overgroup));
         fi;
     od;
 
     # type GL(n / 2, q).2 subgroups
     if IsOddInt(q) then
-        Add(result, SpIsotropicImprimitives(n, q));
+        Add(result, SpIsotropicImprimitives(n, q, overgroup));
     fi;
 
     return result;
@@ -2811,21 +2815,23 @@ end);
 
 BindGlobal("C3SubgroupsSymplecticGroupGeneric",
 function(n, q, opts...)
-    local primeDivisorsOfn, s, result;
+    local primeDivisorsOfn, s, result, overgroup;
 
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
     primeDivisorsOfn := PrimeDivisors(n);
     result := [];
 
     # symplectic type subgroups
     for s in primeDivisorsOfn do
         if IsEvenInt(n / s) then
-            Add(result, SymplecticSemilinearSp(n, q, s));
+            Add(result, SymplecticSemilinearSp(n, q, s, overgroup));
         fi;
     od;
 
     # unitary type subgroups
     if IsOddInt(q) then
-        Add(result, UnitarySemilinearSp(n, q));
+        Add(result, UnitarySemilinearSp(n, q, overgroup));
     fi;
 
     return result;
@@ -2833,7 +2839,10 @@ end);
 
 BindGlobal("C4SubgroupsSymplecticGroupGeneric",
 function(n, q, opts...)
-    local result, l, halfOfEvenFactorsOfn, n_1, n_2;
+    local result, l, halfOfEvenFactorsOfn, n_1, n_2, overgroup;
+
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
 
     if IsEvenInt(q) then
         return [];
@@ -2855,12 +2864,12 @@ function(n, q, opts...)
         n_2 := QuoInt(n, n_1);
         if IsOddInt(n_2) then
             if q = 3 and n_2 = 3 then continue; fi;
-            Add(result, TensorProductStabilizerInSp(0, n_1, n_2, q));
+            Add(result, TensorProductStabilizerInSp(0, n_1, n_2, q, overgroup));
         elif n = 8 then
-            Add(result, TensorProductStabilizerInSp(-1, n_1, n_2, q));
+            Add(result, TensorProductStabilizerInSp(-1, n_1, n_2, q, overgroup));
         else
-            Add(result, TensorProductStabilizerInSp(1, n_1, n_2, q));
-            Add(result, TensorProductStabilizerInSp(-1, n_1, n_2, q));
+            Add(result, TensorProductStabilizerInSp(1, n_1, n_2, q, overgroup));
+            Add(result, TensorProductStabilizerInSp(-1, n_1, n_2, q, overgroup));
         fi;
     od;
     
@@ -2884,7 +2893,7 @@ function(n, q, opts...)
     # For each prime divisor of e, there is exactly one of these subgroups
     # up to conjugation in CSp, so this loop is sufficient.
     for r in PrimeDivisors(e) do
-        G := SubfieldSp(n, p, e, QuoInt(e, r));
+        G := SubfieldSp(n, p, e, QuoInt(e, r), CM_OvergroupOption(opts));
 
         # Cf. Proposition 4.5.4 (I) in [KL90] for the number of conjugates
         if all then
@@ -2926,7 +2935,7 @@ function(n, q, opts...)
 
     # Cf. Table 4.6.B and the corresponding definition in [KL90]
     if r = 2 and e = 1 then
-        extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSp(m, q);
+        extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSp(m, q, CM_OvergroupOption(opts));
         # Cf. Tables 3.5.C and 3.5.G in [KL90]
         if all and ((q - 1) mod 8 = 0 or (q - 7) mod 8 = 0) then
             numberOfConjugates := 2;
@@ -2943,7 +2952,10 @@ end);
 
 BindGlobal("C7SubgroupsSymplecticGroupGeneric",
 function(n, q, opts...)
-    local primeDivs, listOfts;
+    local primeDivs, listOfts, overgroup;
+
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
 
     if IsEvenInt(q) then
         return [];
@@ -2962,7 +2974,8 @@ function(n, q, opts...)
         RemoveSet(listOfts, primeDivs[2]);
     fi;
 
-    return List(listOfts, t -> TensorInducedDecompositionStabilizerInSp(primeDivs[1] ^ QuoInt(primeDivs[2], t), t, q));
+    return List(listOfts, t -> TensorInducedDecompositionStabilizerInSp(primeDivs[1] ^ QuoInt(primeDivs[2], t),
+                                                                        t, q, overgroup));
 end);
 
 BindGlobal("C8SubgroupsSymplecticGroupGeneric",
@@ -2973,7 +2986,8 @@ function(n, q, opts...)
     all := not IsBound(opts.all) or opts.all;  # default to true
 
     if n = 4 and not all then return []; fi;
-    return [OrthogonalInSp(1, n, q), OrthogonalInSp(-1, n, q)];
+    return [OrthogonalInSp(1, n, q, CM_OvergroupOption(opts)),
+            OrthogonalInSp(-1, n, q, CM_OvergroupOption(opts))];
 end);
 
 BindGlobal("C9SubgroupsSymplecticGroupGeneric",
@@ -3532,6 +3546,42 @@ function(n, q, opts...)
     return result;
 end);
 
+# Return the intersections with Sp(n, q) of the novelty maximal subgroups of
+# almost simple groups with socle PSp(n, q), in the classes opts.classes, as
+# in Magma's ClassicalMaximals; with the option normaliser, their normalisers
+# in CSp(n, q) instead. In C1-C8 they arise only from the graph automorphism
+# of Sp(4, 2 ^ e), cf. Table 8.14 of [BHR13]; the other tables for Sp in its
+# Chapter 8 and Table 3.5.H of [KL90] list none.
+BindGlobal("NoveltiesSymplecticGroup",
+function(n, q, opts)
+    local overgroup, result;
+
+    overgroup := CM_OvergroupOption(opts);
+    result := [];
+
+    if n = 4 and IsEvenInt(q) then
+        if 1 in opts.classes then
+            Add(result, Sp4StabilizerOfIsotropicFlag(q, overgroup));
+        fi;
+        if 2 in opts.classes then
+            # not maximal for q = 4, cf. Table 8.14 of [BHR13]
+            if q <> 4 then
+                Add(result, Sp4OrthogonalImprimitives(1, q, overgroup));
+            fi;
+            Add(result, Sp4OrthogonalImprimitives(-1, q, overgroup));
+        fi;
+        if 3 in opts.classes then
+            Add(result, GammaL1MeetSp4(q, overgroup));
+        fi;
+    fi;
+
+    if 9 in opts.classes then
+        Append(result, C9SubgroupsSymplecticGroupGeneric(n, q, opts));
+    fi;
+
+    return result;
+end);
+
 InstallGlobalFunction(MaximalSubgroupClassRepsSymplecticGroup,
 function(n, q, opts...)
     local maximalSubgroups;
@@ -3552,8 +3602,8 @@ function(n, q, opts...)
     fi;
     # classes implementing each option; special and general have no effect
     # for Sp
-    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [1..9],
-                                         general := [1..9], normaliser := [9]));
+    CM_CheckImplementedOptions(opts, rec(novelties := [1..9], special := [1..9],
+                                         general := [1..9], normaliser := [1..9]));
 
     if n < 4 then
         Error("<n> must be at least 4 in case 'S' since",
@@ -3562,6 +3612,10 @@ function(n, q, opts...)
 
     if n = 4 and q = 2 then
         Error("Sp(4, 2) is not quasisimple");
+    fi;
+
+    if IsBound(opts.novelties) and opts.novelties then
+        return NoveltiesSymplecticGroup(n, q, opts);
     fi;
 
     maximalSubgroups := [];
@@ -3581,7 +3635,7 @@ function(n, q, opts...)
         if not (n = 4 and q = 3) then
             Append(maximalSubgroups, C2SubgroupsSymplecticGroupGeneric(n, q, opts));
         else
-            Add(maximalSubgroups, SpNonDegenerateImprimitives(n, q, 2));
+            Add(maximalSubgroups, SpNonDegenerateImprimitives(n, q, 2, CM_OvergroupOption(opts)));
         fi;
     fi;
 
@@ -3592,7 +3646,7 @@ function(n, q, opts...)
         if not (n = 4 and q = 3) then
             Append(maximalSubgroups, C3SubgroupsSymplecticGroupGeneric(n, q, opts));
         else
-            Add(maximalSubgroups, SymplecticSemilinearSp(n, q, 2));
+            Add(maximalSubgroups, SymplecticSemilinearSp(n, q, 2, CM_OvergroupOption(opts)));
         fi;
     fi;
 
