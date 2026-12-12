@@ -3301,7 +3301,7 @@ function(n, q, opts...)
             LR := ReadAsFunction(Filename(CM_c9lib, "sl213d12.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
             if not normaliser then
-                if (e = 1 and p mod 28 in [1, 27] or e = 3) then
+                if q mod 28 in [1, 27] then
                     size := 2 * SizePSL(2, 13) * 2;
                 else
                     size := 2 * SizePSL(2, 13);
@@ -3310,7 +3310,7 @@ function(n, q, opts...)
                 SetSize(S[2], size);
                 SetSize(S[3], size);
             fi;
-            if all and p mod 28 in [1, 27] then
+            if all and q mod 28 in [1, 27] then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
                 Append(result, ConjugatesInGeneralGroup(S[2], generatorNormSpMinusSp, 2));
                 Append(result, ConjugatesInGeneralGroup(S[3], generatorNormSpMinusSp, 2));
