@@ -454,11 +454,15 @@ function( n, q, z )
 end );
 
 # Construction as in Proposition 6.6 of [HR05]
+# With <overgroup> "general" (see CM_OvergroupArgument), return the
+# normaliser Gamma U(d / s, q ^ s) in GU(d, q) instead; with "normaliser",
+# its product with Z(GL(d, q ^ 2)), which preserves no form.
 BindGlobal("GammaLMeetSU",
-function(d, q, s)
+function(d, q, s, overgroup...)
     local F, As, Bs, Cs, Fs, m, gammaL1, Y, AandB, C, D, i,
     range, AsInGU, omega, generators, size, result, standardForm, formMatrix,
-    j, u, v, B;
+    j, u, v, B, GUGenerator;
+    overgroup := CM_OvergroupArgument(overgroup);
     if d mod s <> 0 or not IsPrime(s) or not IsOddInt(s) then
         ErrorNoReturn("<s> must be an odd prime and a divisor of <d>");
     fi;
@@ -489,6 +493,7 @@ function(d, q, s)
     if m = 1 then
         # note that we require s to be odd
         generators := [Bs, Cs];
+        GUGenerator := AsInGU;
     
     else
         omega := Indeterminate(GF(q ^ (2 * s)));
@@ -503,6 +508,13 @@ function(d, q, s)
         C[m, m] := (omega ^ (-q ^ s)) ^ (q + 1);
         C := MapGammaLToGLRatFun(C, As);
 
+        # GUMinusSU(m, q ^ s), whose determinant has order q + 1, like that
+        # of AsInGU
+        GUGenerator := IdentityMat(m, DefaultField(omega));
+        GUGenerator[1, 1] := omega;
+        GUGenerator[m, m] := omega ^ (-q ^ s);
+        GUGenerator := MapGammaLToGLRatFun(GUGenerator, As);
+
         # det(D) = 1
         D := IdentityMat(d, GF(q));
         for i in [0..m - 1] do
@@ -511,6 +523,11 @@ function(d, q, s)
         od;
 
         generators := Concatenation(AandB, [C, D]);
+    fi;
+
+    if overgroup in ["general", "normaliser"] then
+        generators := Concatenation(generators, [GUGenerator]);
+        size := size * (q + 1);
     fi;
 
     result := MatrixGroupWithSize(F, generators, size);
@@ -525,7 +542,13 @@ function(d, q, s)
     fi;
 
     # Conjugate the result so that it preserves the standard unitary form 
-    return ConjugateToStandardForm(result, "U", F);
+    result := ConjugateToStandardForm(result, "U", F);
+    if overgroup = "normaliser" then
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [PrimitiveRoot(F) * IdentityMat(d, F)]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 # Construction as in Proposition 6.4 of [HR05]

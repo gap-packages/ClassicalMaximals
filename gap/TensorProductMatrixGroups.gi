@@ -54,10 +54,15 @@ end);
 
 # Construction as in Proposition 7.3 of [HR05]
 # We use the identity matrix as our hermitian form.
+# With <overgroup> "general" (see CM_OvergroupArgument), return the
+# normaliser GU(d1, q) o GU(d2, q) in GU(d1 * d2, q) instead; with
+# "normaliser", its product with Z(GL(d1 * d2, q ^ 2)), which preserves no
+# form.
 BindGlobal("TensorProductStabilizerInSU",
-function(d1, d2, q)
+function(d1, d2, q, overgroup...)
     local d, F, zeta, generators, SUd1FormIdentityMat, SUd2FormIdentityMat, C,
     c, eta, diagonalMat1, diagonalMat2, solution, result, size;
+    overgroup := CM_OvergroupArgument(overgroup);
     if not d1 < d2 or not d1 > 1 then
         ErrorNoReturn("<d1> must be strictly between 1 and <d2>");
     fi;
@@ -99,8 +104,25 @@ function(d1, d2, q)
 
     # Size according to Table 2.7 in [BHR13]
     size := SizeSU(d1, q) * SizeSU(d2, q) * Gcd(q + 1, d1, d2);
+
+    if overgroup in ["general", "normaliser"] then
+        # GU(d1, q) x GU(d2, q) has kernel of order q + 1 on the tensor product
+        eta := zeta ^ (q - 1);
+        diagonalMat1 := DiagonalMat(Concatenation([eta], List([2..d1], i -> zeta ^ 0)));
+        diagonalMat2 := DiagonalMat(Concatenation([eta], List([2..d2], i -> zeta ^ 0)));
+        Append(generators, [KroneckerProduct(diagonalMat1, IdentityMat(d2, F)),
+                            KroneckerProduct(IdentityMat(d1, F), diagonalMat2)]);
+        size := SizeSU(d1, q) * SizeSU(d2, q) * (q + 1);
+    fi;
+
     result := MatrixGroupWithSize(F, generators, size);
-    return CM_ConjugateToGAPUnitaryForm(result, IdentityMat(d, F), F);
+    result := CM_ConjugateToGAPUnitaryForm(result, IdentityMat(d, F), F);
+    if overgroup = "normaliser" then
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [zeta * IdentityMat(d, F)]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 # Construction as in Proposition 7.2 of [HR05]

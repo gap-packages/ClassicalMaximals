@@ -20,6 +20,10 @@ gap> TestGammaLMeetSU := function(n, q, s)
 >   G := GammaLMeetSU(n, q, s);
 >   CheckIsSubsetSU(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("U", n, q, "general", G,
+>                              GammaLMeetSU(n, q, s, "general"));
+>   CheckOvergroupConstruction("U", n, q, "normaliser", G,
+>                              GammaLMeetSU(n, q, s, "normaliser"));
 > end;;
 gap> TestGammaLMeetSU(3, 5, 3);
 gap> TestGammaLMeetSU(6, 3, 3);
