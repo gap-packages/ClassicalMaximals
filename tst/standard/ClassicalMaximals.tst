@@ -80,6 +80,15 @@ gap> Length(ClassicalMaximalsGeneric("L", 3, 4, rec(novelties := false)));
 gap> List(ClassicalMaximalsGeneric("S", 4, 5, rec(general := true)), Size)
 >    = List(ClassicalMaximalsGeneric("S", 4, 5), Size);  # no effect for Sp
 true
+gap> List(ClassicalMaximalsGeneric("S", 4, 8, rec(novelties := true)), Size);  # as Magma
+[ 200704, 392, 648, 260 ]
+gap> List(ClassicalMaximalsGeneric("S", 4, 4, rec(novelties := true, normaliser := true)), Size);  # as Magma
+[ 6912, 600, 204 ]
+
+# error in magma: for n > 4 it returns the C2-subgroups as novelties, which
+# Tables 8.28 and 8.48 of [BHR13] list as maximal in Sp(n, q)
+gap> ClassicalMaximalsGeneric("S", 6, 3, rec(classes := [1..8], novelties := true));
+[  ]
 
 #
 gap> NrCheckedMaximals("L", 2, 4);
