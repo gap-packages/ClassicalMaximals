@@ -46,6 +46,20 @@ Error, O(3,2) and O(3,3) are soluble
 gap> MaximalSubgroupClassRepsOrthogonalGroup(1, 4, 3);
 Error, O^+(4,q) is not quasisimple
 
+# Options implemented only for C9
+gap> ClassicalMaximalsGeneric("L", 4, 7, rec(novelties := true));
+Error, option <novelties> is implemented only for class C9
+gap> ClassicalMaximalsGeneric("U", 3, 5, rec(classes := [1, 9], general := true));
+Error, option <general> is implemented only for class C9
+gap> ClassicalMaximalsGeneric("S", 4, 5, rec(classes := [2], normaliser := true));
+Error, option <normaliser> is implemented only for class C9
+gap> ClassicalMaximalsGeneric("O+", 8, 7, rec(special := true));
+Error, option <special> is implemented only for class C9
+gap> List(ClassicalMaximalsGeneric("L", 4, 11, rec(classes := [9], novelties := true)), Size);
+[ 336, 336 ]
+gap> Length(ClassicalMaximalsGeneric("L", 3, 4, rec(novelties := false)));
+9
+
 #
 gap> NrCheckedMaximals("L", 2, 4);
 3
