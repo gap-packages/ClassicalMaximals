@@ -1,5 +1,15 @@
 This file describes changes in the ClassicalMaximals package.
 
+## Unreleased
+
+  - Fix the C2 subgroups of SU(n, 2) for even n >= 8: the non-maximal
+    GU(2, 2) wr S(n/2) was listed in place of GU(n/2, 2) wr S(2), e.g.
+    a subgroup of order 839808 instead of 4031078400 in SU(8, 2)
+  - Fix the stored orders of two C9 subgroups of SU(n, q), which were
+    too small: (3.)L3(q^2).2 in SU(9, q) by a factor 3 if q = 8 mod 9,
+    e.g. in SU(9, 8), and 2.M22 in SU(10, q) by a factor 5 if 5
+    divides q + 1, e.g. in SU(10, 19)
+
 ## 1.3 (2026-12-10)
 
   - Require GAP 4.16, as `recog` does (#209)

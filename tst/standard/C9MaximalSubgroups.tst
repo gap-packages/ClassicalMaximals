@@ -159,6 +159,14 @@ gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(9,107, rec(all:=false));  # Error
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(9,2, rec(all:=false));
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(10,19, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(10,4, rec(all:=false));
+gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(9,8, rec(all:=false));
+
+# 2.M22.2 in SU(10, 19) contains the scalars of order 10
+gap> L := Filtered(C9SubgroupsSpecialUnitaryGroupGeneric(10, 19, rec(all := false)),
+>                  G -> Size(G) mod 443520 = 0 and Size(G) < 10 ^ 8);;
+gap> List(L, Size);
+[ 8870400, 8870400 ]
+gap> for G in L do CheckSize(G); od;
 #@if IsBound(CLASSICAL_MAXIMALS_RUN_BROKEN_TESTS)
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(10,31, rec(all:=false));  # Error, Orbit too long, increase opt.OrbitLengthLimit
 #@fi
