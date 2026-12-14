@@ -67,6 +67,8 @@ gap> TestSpStabilizerOfIsotropicSubspace := function(n, q, k)
 >   G := SpStabilizerOfIsotropicSubspace(n, q, k);
 >   CheckIsSubsetSp(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("S", n, q, "normaliser", G,
+>                              SpStabilizerOfIsotropicSubspace(n, q, k, "normaliser"));
 > end;;
 gap> TestSpStabilizerOfIsotropicSubspace(4, 2, 1);
 gap> TestSpStabilizerOfIsotropicSubspace(4, 5, 2);
@@ -86,6 +88,8 @@ gap> TestSpStabilizerOfNonDegenerateSubspace := function(n, q, k)
 >   G := SpStabilizerOfNonDegenerateSubspace(n, q, k);
 >   CheckIsSubsetSp(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("S", n, q, "normaliser", G,
+>                              SpStabilizerOfNonDegenerateSubspace(n, q, k, "normaliser"));
 > end;;
 gap> TestSpStabilizerOfNonDegenerateSubspace(4, 2, 1);
 gap> TestSpStabilizerOfNonDegenerateSubspace(4, 9, 1);
@@ -97,6 +101,20 @@ gap> SpStabilizerOfNonDegenerateSubspace(5, 2, 1);
 Error, <d> must be even
 gap> SpStabilizerOfNonDegenerateSubspace(4, 2, 3);
 Error, <k> must be less than <d> / 2
+
+# a novelty under the graph automorphism of Sp(4, 2 ^ e)
+gap> TestSp4StabilizerOfIsotropicFlag := function(q)
+>   local G;
+>   G := Sp4StabilizerOfIsotropicFlag(q);
+>   CheckIsSubsetSp(4, q, G);
+>   CheckSize(G);
+>   CheckOvergroupConstruction("S", 4, q, "normaliser", G,
+>                              Sp4StabilizerOfIsotropicFlag(q, "normaliser"));
+> end;;
+gap> TestSp4StabilizerOfIsotropicFlag(4);
+gap> TestSp4StabilizerOfIsotropicFlag(8);
+gap> Sp4StabilizerOfIsotropicFlag(5);
+Error, <q> must be even
 
 #
 gap> TestOmegaStabilizerOfIsotropicSubspace := function(epsilon, d, q, k)

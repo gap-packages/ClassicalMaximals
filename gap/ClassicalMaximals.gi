@@ -2764,26 +2764,30 @@ end);
 
 BindGlobal("C1SubgroupsSymplecticGroupGeneric",
 function(n, q, opts...)
-    local result, all;
+    local result, all, overgroup;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
+    overgroup := CM_OvergroupOption(opts);
 
     # type P_k subgroups
     if n = 4 and IsEvenInt(q) and not all then
-        return [SpStabilizerOfIsotropicSubspace(n, q, 1)];
+        return [SpStabilizerOfIsotropicSubspace(n, q, 1, overgroup)];
     fi;
-    result := List([1..QuoInt(n, 2)], k -> SpStabilizerOfIsotropicSubspace(n, q, k));
+    result := List([1..QuoInt(n, 2)], k -> SpStabilizerOfIsotropicSubspace(n, q, k, overgroup));
 
     # type Sp(2 * k, q) _|_ Sp(n - 2 * k, q) subgroups
-    Append(result, List([1..QuoInt(n - 2, 4)], k -> SpStabilizerOfNonDegenerateSubspace(n, q, k)));
+    Append(result, List([1..QuoInt(n - 2, 4)],
+                        k -> SpStabilizerOfNonDegenerateSubspace(n, q, k, overgroup)));
     return result;
 end);
 
 BindGlobal("C2SubgroupsSymplecticGroupGeneric",
 function(n, q, opts...)
-    local result, divisorListOfn, t;
-    
+    local result, divisorListOfn, t, overgroup;
+
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
     result := [];
 
     divisorListOfn := List(DivisorsInt(n));
@@ -2797,13 +2801,13 @@ function(n, q, opts...)
     # type Sp(m, q) \wr Sym(t) subgroups
     for t in divisorListOfn do
         if IsEvenInt(QuoInt(n, t)) then
-            Add(result, SpNonDegenerateImprimitives(n, q, t));
+            Add(result, SpNonDegenerateImprimitives(n, q, t, overgroup));
         fi;
     od;
 
     # type GL(n / 2, q).2 subgroups
     if IsOddInt(q) then
-        Add(result, SpIsotropicImprimitives(n, q));
+        Add(result, SpIsotropicImprimitives(n, q, overgroup));
     fi;
 
     return result;
@@ -2811,21 +2815,23 @@ end);
 
 BindGlobal("C3SubgroupsSymplecticGroupGeneric",
 function(n, q, opts...)
-    local primeDivisorsOfn, s, result;
+    local primeDivisorsOfn, s, result, overgroup;
 
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
     primeDivisorsOfn := PrimeDivisors(n);
     result := [];
 
     # symplectic type subgroups
     for s in primeDivisorsOfn do
         if IsEvenInt(n / s) then
-            Add(result, SymplecticSemilinearSp(n, q, s));
+            Add(result, SymplecticSemilinearSp(n, q, s, overgroup));
         fi;
     od;
 
     # unitary type subgroups
     if IsOddInt(q) then
-        Add(result, UnitarySemilinearSp(n, q));
+        Add(result, UnitarySemilinearSp(n, q, overgroup));
     fi;
 
     return result;
@@ -2833,7 +2839,10 @@ end);
 
 BindGlobal("C4SubgroupsSymplecticGroupGeneric",
 function(n, q, opts...)
-    local result, l, halfOfEvenFactorsOfn, n_1, n_2;
+    local result, l, halfOfEvenFactorsOfn, n_1, n_2, overgroup;
+
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
 
     if IsEvenInt(q) then
         return [];
@@ -2855,12 +2864,12 @@ function(n, q, opts...)
         n_2 := QuoInt(n, n_1);
         if IsOddInt(n_2) then
             if q = 3 and n_2 = 3 then continue; fi;
-            Add(result, TensorProductStabilizerInSp(0, n_1, n_2, q));
+            Add(result, TensorProductStabilizerInSp(0, n_1, n_2, q, overgroup));
         elif n = 8 then
-            Add(result, TensorProductStabilizerInSp(-1, n_1, n_2, q));
+            Add(result, TensorProductStabilizerInSp(-1, n_1, n_2, q, overgroup));
         else
-            Add(result, TensorProductStabilizerInSp(1, n_1, n_2, q));
-            Add(result, TensorProductStabilizerInSp(-1, n_1, n_2, q));
+            Add(result, TensorProductStabilizerInSp(1, n_1, n_2, q, overgroup));
+            Add(result, TensorProductStabilizerInSp(-1, n_1, n_2, q, overgroup));
         fi;
     od;
     
@@ -2884,7 +2893,7 @@ function(n, q, opts...)
     # For each prime divisor of e, there is exactly one of these subgroups
     # up to conjugation in CSp, so this loop is sufficient.
     for r in PrimeDivisors(e) do
-        G := SubfieldSp(n, p, e, QuoInt(e, r));
+        G := SubfieldSp(n, p, e, QuoInt(e, r), CM_OvergroupOption(opts));
 
         # Cf. Proposition 4.5.4 (I) in [KL90] for the number of conjugates
         if all then
@@ -2926,7 +2935,7 @@ function(n, q, opts...)
 
     # Cf. Table 4.6.B and the corresponding definition in [KL90]
     if r = 2 and e = 1 then
-        extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSp(m, q);
+        extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSp(m, q, CM_OvergroupOption(opts));
         # Cf. Tables 3.5.C and 3.5.G in [KL90]
         if all and ((q - 1) mod 8 = 0 or (q - 7) mod 8 = 0) then
             numberOfConjugates := 2;
@@ -2943,7 +2952,10 @@ end);
 
 BindGlobal("C7SubgroupsSymplecticGroupGeneric",
 function(n, q, opts...)
-    local primeDivs, listOfts;
+    local primeDivs, listOfts, overgroup;
+
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
 
     if IsEvenInt(q) then
         return [];
@@ -2962,7 +2974,8 @@ function(n, q, opts...)
         RemoveSet(listOfts, primeDivs[2]);
     fi;
 
-    return List(listOfts, t -> TensorInducedDecompositionStabilizerInSp(primeDivs[1] ^ QuoInt(primeDivs[2], t), t, q));
+    return List(listOfts, t -> TensorInducedDecompositionStabilizerInSp(primeDivs[1] ^ QuoInt(primeDivs[2], t),
+                                                                        t, q, overgroup));
 end);
 
 BindGlobal("C8SubgroupsSymplecticGroupGeneric",
@@ -2973,13 +2986,14 @@ function(n, q, opts...)
     all := not IsBound(opts.all) or opts.all;  # default to true
 
     if n = 4 and not all then return []; fi;
-    return [OrthogonalInSp(1, n, q), OrthogonalInSp(-1, n, q)];
+    return [OrthogonalInSp(1, n, q, CM_OvergroupOption(opts)),
+            OrthogonalInSp(-1, n, q, CM_OvergroupOption(opts))];
 end);
 
 BindGlobal("C9SubgroupsSymplecticGroupGeneric",
 function(n, q, opts...)
     local all, novelties, special, general, normaliser, result, factorisation,
-          p, e, generatorNormSpMinusSp, S, size, LR, M, C, A;
+          p, e, generatorNormSpMinusSp, S, size, LR, M, C, A, fused, storeSize;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
@@ -2994,15 +3008,26 @@ function(n, q, opts...)
     e := factorisation[2];
     generatorNormSpMinusSp := NormSpMinusSp(n, q);
 
+    # Store the order of G: <size>, that of a subgroup H of Sp(n, q), or with
+    # normaliser that of N_CSp(n, q)(H), which is |H| (q - 1) / c if CSp(n, q)
+    # fuses c classes of Sp(n, q); <fused> means c = 2.
+    storeSize := function(G, size, fused)
+        if normaliser then
+            size := size * (q - 1);
+            if fused then
+                size := size / 2;
+            fi;
+        fi;
+        SetSize(G, size);
+    end;
+
     if n = 4 then
         if novelties then
             if q = 7 then
                 # 2.L2q
                 S := AlmostSimpleDefiningCharacteristic_SymplecticSL2(4, q, opts);
-                if not normaliser then
-                    size := SizeSL(2, 7);
-                    SetSize(S, size);
-                fi;
+                size := SizeSL(2, 7);
+                storeSize(S, size, false);
                 Add(result, S);
             fi;
             return result;
@@ -3011,15 +3036,14 @@ function(n, q, opts...)
             # 2.A6 (p mod 12 in [5, 7]), 2.S6 (p mod 12 in [1, 11])
             LR := ReadAsFunction(Filename(CM_c9lib, "2a6d4.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p mod 12 in [5, 7] then
-                    size := 720;
-                else
-                    size := 1440;
-                fi;
-                SetSize(S[1], size);
+            if p mod 12 in [5, 7] then
+                size := 720;
+            else
+                size := 1440;
             fi;
-            if all and p mod 12 in [1, 11] then
+            fused := p mod 12 in [1, 11];
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3029,26 +3053,24 @@ function(n, q, opts...)
             # 2.A7
             LR := ReadAsFunction(Filename(CM_c9lib, "2a7d4.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                size := 5040;
-                SetSize(S[1], size);
-            fi;
+            size := 5040;
+            storeSize(S[1], size, false);
             Add(result, S[1]);
         fi;
         if p >= 5 and q > 7 then
             # 2.L2q
             S := AlmostSimpleDefiningCharacteristic_SymplecticSL2(4, q, opts);
-            if not normaliser then
-                size := SizeSL(2, q);
-                SetSize(S, size);
-            fi;
+            size := SizeSL(2, q);
+            storeSize(S, size, false);
             Add(result, S);
         fi;
         if p = 2 and IsOddInt(e) and e > 1 then
             # Szq
             if normaliser then
-                Add(result, Group(Concatenation(GeneratorsOfGroup(Sz(q)),
-                                                [Z(q) * IdentityMat(n, Integers)])));
+                S := Group(Concatenation(GeneratorsOfGroup(Sz(q)),
+                                         [Z(q) * IdentityMat(n, Integers)]));
+                storeSize(S, Size(Sz(q)), false);
+                Add(result, S);
             else
                 Add(result, ConjugateToStandardForm(Sz(q), "S", GF(q)));
             fi;
@@ -3059,21 +3081,17 @@ function(n, q, opts...)
                 # 2.A5
                 LR := ReadAsFunction(Filename(CM_c9lib, "sl25d6.g"))();
                 S := ModularReductionOfIntegralLattice(LR, q, opts);
-                if not normaliser then
-                    size := 120;
-                    SetSize(S[1], size);
-                fi;
+                size := 120;
+                storeSize(S[1], size, false);
                 Add(result, S[1]);
             fi;
             if q = 9 then
                 # 2.L_2(7)
                 LR := ReadAsFunction(Filename(CM_c9lib, "sl27d6.g"))();
                 S := ModularReductionOfIntegralLattice(LR, q, opts);
-                if not normaliser then
-                    size := 2 * SizePSL(2, 7);
-                    SetSize(S[1], size);
-                    SetSize(S[2], size);
-                fi;
+                size := 2 * SizePSL(2, 7);
+                storeSize(S[1], size, false);
+                storeSize(S[2], size, false);
                 # CSp(6, 9) stabilises each class, so the second one comes
                 # from the other constituent, not from conjugation
                 Add(result, S[1]);
@@ -3085,10 +3103,8 @@ function(n, q, opts...)
                 # 2 x U_3(3)
                 LR := ReadAsFunction(Filename(CM_c9lib, "u33d6.g"))();
                 S := ModularReductionOfIntegralLattice(LR, q, opts);
-                if not normaliser then
-                    size := 2 * SizePSU(3, 3);
-                    SetSize(S[1], size);
-                fi;
+                size := 2 * SizePSU(3, 3);
+                storeSize(S[1], size, false);
                 Add(result, S[1]);
             fi;
             return result;
@@ -3098,15 +3114,14 @@ function(n, q, opts...)
             # 2.S5 (p mod 8 in [1, 7]) or 2.A5 otherwise
             LR := ReadAsFunction(Filename(CM_c9lib, "sl25d6.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p mod 8 in [1, 7] then
-                    size := 240;
-                else
-                    size := 120;
-                fi;
-                SetSize(S[1], size);
+            if p mod 8 in [1, 7] then
+                size := 240;
+            else
+                size := 120;
             fi;
-            if all and p mod 8 in [1, 7] then
+            fused := p mod 8 in [1, 7];
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3118,16 +3133,15 @@ function(n, q, opts...)
             # 2.L2_7.2 (e = 1 and p mod 16 in [1, 15]) or 2.L2_7 otherwise
             LR := ReadAsFunction(Filename(CM_c9lib, "sl27d6.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if (e = 1 and p mod 16 in [1, 15]) then
-                    size := 2 * SizePSL(2, 7) * 2;
-                else
-                    size := 2 * SizePSL(2, 7);
-                fi;
-                SetSize(S[1], size);
-                SetSize(S[2], size);
+            if (e = 1 and p mod 16 in [1, 15]) then
+                size := 2 * SizePSL(2, 7) * 2;
+            else
+                size := 2 * SizePSL(2, 7);
             fi;
-            if all and p mod 16 in [1, 15] then
+            fused := p mod 16 in [1, 15];
+            storeSize(S[1], size, fused);
+            storeSize(S[2], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
                 Append(result, ConjugatesInGeneralGroup(S[2], generatorNormSpMinusSp, 2));
             else
@@ -3140,10 +3154,8 @@ function(n, q, opts...)
             # 2.L2_13
             LR := ReadAsFunction(Filename(CM_c9lib, "sl213d6.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                size := 2 * SizePSL(2, 13);
-                SetSize(S[1], size);
-            fi;
+            size := 2 * SizePSL(2, 13);
+            storeSize(S[1], size, true);
             if all then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
@@ -3155,15 +3167,14 @@ function(n, q, opts...)
             # U33.2 (p mod 12 in [1, 11]) or U33 otherwise
             LR := ReadAsFunction(Filename(CM_c9lib, "u33d6.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p mod 12 in [1, 11] then
-                    size := 2 * SizePSU(3, 3) * 2;
-                else
-                    size := 2 * SizePSU(3, 3);
-                fi;
-                SetSize(S[1], size);
+            if p mod 12 in [1, 11] then
+                size := 2 * SizePSU(3, 3) * 2;
+            else
+                size := 2 * SizePSU(3, 3);
             fi;
-            if all and p mod 12 in [1, 11] then
+            fused := p mod 12 in [1, 11];
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3174,11 +3185,10 @@ function(n, q, opts...)
             # 2.J2
             LR := ReadAsFunction(Filename(CM_c9lib, "2j2d6.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                size := 1209600;
-                SetSize(S[1], size);
-            fi;
-            if all and p <> 5 then
+            size := 1209600;
+            fused := p <> 5;
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3190,10 +3200,8 @@ function(n, q, opts...)
             if normaliser then
                 S := Group(Concatenation(GeneratorsOfGroup(S),
                                          [Z(q) * IdentityMat(n, GF(q))]));
-            else
-                size := 5040;
-                SetSize(S, size);
             fi;
+            storeSize(S, 5040, true);
             if all then
                 Append(result, ConjugatesInGeneralGroup(S, generatorNormSpMinusSp, 2));
             else
@@ -3203,10 +3211,8 @@ function(n, q, opts...)
         if p >= 7 then
             # 2.L2q
             S := AlmostSimpleDefiningCharacteristic_SymplecticSL2(6, q, opts);
-            if not normaliser then
-                size := 2 * SizePSL(2, q);
-                SetSize(S, size);
-            fi;
+            size := 2 * SizePSL(2, q);
+            storeSize(S, size, false);
             Add(result, S);
         fi;
         if p = 2 then
@@ -3218,10 +3224,8 @@ function(n, q, opts...)
                 A := Group(Concatenation(GeneratorsOfGroup(A),
                                          [Z(q) * IdentityMat(n, Integers)]));
             fi;
-            if not normaliser then
-                size := Size(ChevalleyG(q));
-                SetSize(A, size);
-            fi;
+            size := Size(ChevalleyG(q));
+            storeSize(A, size, false);
             Add(result, A);
         fi;
     elif n = 8 then
@@ -3230,15 +3234,14 @@ function(n, q, opts...)
             # 2.L27 if p mod 12 in [5, 7], 2.L27.2 if p mod 12 in [1, 11]
             LR := ReadAsFunction(Filename(CM_c9lib, "sl27d8.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p mod 12 in [5, 7] then
-                    size := 2 * SizePSL(2, 7);
-                else
-                    size := 2 * SizePSL(2, 7) * 2;
-                fi;
-                SetSize(S[1], size);
+            if p mod 12 in [5, 7] then
+                size := 2 * SizePSL(2, 7);
+            else
+                size := 2 * SizePSL(2, 7) * 2;
             fi;
-            if all and p mod 12 in [1, 11] then
+            fused := p mod 12 in [1, 11];
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3249,15 +3252,14 @@ function(n, q, opts...)
             # 2.A6.2_2 if p mod 20 in [1, 19], 2.A6 otherwise
             LR := ReadAsFunction(Filename(CM_c9lib, "2a6d8.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p mod 20 in [1, 19] then
-                    size := 1440;
-                else
-                    size := 720;
-                fi;
-                SetSize(S[1], size);
+            if p mod 20 in [1, 19] then
+                size := 1440;
+            else
+                size := 720;
             fi;
-            if all and p mod 20 in [1, 19] then
+            fused := p mod 20 in [1, 19];
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3268,15 +3270,14 @@ function(n, q, opts...)
             # 2.L2_17
             LR := ReadAsFunction(Filename(CM_c9lib, "sl217d8.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p = 2 then
-                    size := SizePSL(2, 17);
-                else
-                    size := 2 * SizePSL(2, 17);
-                fi;
-                SetSize(S[1], size);
+            if p = 2 then
+                size := SizePSL(2, 17);
+            else
+                size := 2 * SizePSL(2, 17);
             fi;
-            if all and p <> 2 then
+            fused := p <> 2;
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3286,27 +3287,21 @@ function(n, q, opts...)
             # S10
             LR := ReadAsFunction(Filename(CM_c9lib, "a10d9.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                size := 3628800;
-                SetSize(S[1], size);
-            fi;
+            size := 3628800;
+            storeSize(S[1], size, false);
             Add(result, S[1]);
         fi;
         if p >= 11 then
             # 2.L2q
             S := AlmostSimpleDefiningCharacteristic_SymplecticSL2(8, q, opts);
-            if not normaliser then
-                size := 2 * SizePSL(2, q);
-                SetSize(S, size);
-            fi;
+            size := 2 * SizePSL(2, q);
+            storeSize(S, size, false);
             Add(result, S);
         fi;
         if IsOddInt(q) then
             S := AlmostSimpleDefiningCharacteristic_l2q3dim8(q, opts);
-            if not normaliser then
-                size := 2 * SizePSL(2, q^3) * 3;
-                SetSize(S, size);
-            fi;
+            size := 2 * SizePSL(2, q^3) * 3;
+            storeSize(S, size, false);
             Add(result, S);
         fi;
     elif n = 10 then
@@ -3316,15 +3311,14 @@ function(n, q, opts...)
             # 2.A6.2_2 if p mod 16 in [1, 15], 2.A6 otherwise
             LR := ReadAsFunction(Filename(CM_c9lib, "2a6d10.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p mod 16 in [1, 15] then
-                    size := 1440;
-                else
-                    size := 720;
-                fi;
-                SetSize(S[1], size);
+            if p mod 16 in [1, 15] then
+                size := 1440;
+            else
+                size := 720;
             fi;
-            if all and p mod 16 in [1, 15] then
+            fused := p mod 16 in [1, 15];
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3334,15 +3328,14 @@ function(n, q, opts...)
             # 2.L2_11.2 if p mod 8 in [1, 7], 2.L2_11 otherwise
             LR := ReadAsFunction(Filename(CM_c9lib, "sl211d10a.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p mod 8 in [1, 7] then
-                    size := 2 * SizePSL(2, 11) * 2;
-                else
-                    size := 2 * SizePSL(2, 11);
-                fi;
-                SetSize(S[1], size);
+            if p mod 8 in [1, 7] then
+                size := 2 * SizePSL(2, 11) * 2;
+            else
+                size := 2 * SizePSL(2, 11);
             fi;
-            if all and p mod 8 in [1, 7] then
+            fused := p mod 8 in [1, 7];
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3353,16 +3346,15 @@ function(n, q, opts...)
             # 2.L2_11 if p mod 24 in [11, 13], 2.L2_11.2 otherwise
             LR := ReadAsFunction(Filename(CM_c9lib, "sl211d10b.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p mod 24 in [11, 13] then
-                    size := 2 * SizePSL(2, 11);
-                else
-                    size := 2 * SizePSL(2, 11) * 2;
-                fi;
-                SetSize(S[1], size);
-                SetSize(S[2], size);
+            if p mod 24 in [11, 13] then
+                size := 2 * SizePSL(2, 11);
+            else
+                size := 2 * SizePSL(2, 11) * 2;
             fi;
-            if all and p mod 24 in [1, 5, 7, 17, 19, 23] then
+            fused := p mod 24 in [1, 5, 7, 17, 19, 23];
+            storeSize(S[1], size, fused);
+            storeSize(S[2], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
                 Append(result, ConjugatesInGeneralGroup(S[2], generatorNormSpMinusSp, 2));
             else
@@ -3374,15 +3366,14 @@ function(n, q, opts...)
             # U52.2 if p mod 8 in [1, 7], U52 otherwise
             LR := ReadAsFunction(Filename(CM_c9lib, "u52d10.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p mod 8 in [1, 7] then
-                    size := 2 * SizePSU(5, 2) * 2;
-                else
-                    size := SizePSU(5, 2) * 2;
-                fi;
-                SetSize(S[1], size);
+            if p mod 8 in [1, 7] then
+                size := 2 * SizePSU(5, 2) * 2;
+            else
+                size := SizePSU(5, 2) * 2;
             fi;
-            if all and p mod 8 in [1, 7] then
+            fused := p mod 8 in [1, 7];
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3391,10 +3382,8 @@ function(n, q, opts...)
         if p >= 11 then
             # 2.L2q
             S := AlmostSimpleDefiningCharacteristic_SymplecticSL2(10, q, opts);
-            if not normaliser then
-                size := 2 * SizePSU(2, q);
-                SetSize(S, size);
-            fi;
+            size := 2 * SizePSU(2, q);
+            storeSize(S, size, false);
             Add(result, S);
         fi;
     elif n = 12 then
@@ -3406,16 +3395,15 @@ function(n, q, opts...)
             # 2.L2_11.2 (q mod 20 in [1, 19]), 2.L2_11 otherwise
             LR := ReadAsFunction(Filename(CM_c9lib, "sl211d12.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if q mod 20 in [1, 19] then
-                    size := 2 * SizePSL(2, 11) * 2;
-                else
-                    size := 2 * SizePSL(2, 11);
-                fi;
-                SetSize(S[1], size);
-                SetSize(S[2], size);
+            if q mod 20 in [1, 19] then
+                size := 2 * SizePSL(2, 11) * 2;
+            else
+                size := 2 * SizePSL(2, 11);
             fi;
-            if all and p mod 20 in [1, 19] then
+            fused := p mod 20 in [1, 19];
+            storeSize(S[1], size, fused);
+            storeSize(S[2], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
                 Append(result, ConjugatesInGeneralGroup(S[2], generatorNormSpMinusSp, 2));
             else
@@ -3428,17 +3416,16 @@ function(n, q, opts...)
             # 2.L2_13.2 (q mod 28 in [1, 27]), 2.L2_13 otherwise
             LR := ReadAsFunction(Filename(CM_c9lib, "sl213d12.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if q mod 28 in [1, 27] then
-                    size := 2 * SizePSL(2, 13) * 2;
-                else
-                    size := 2 * SizePSL(2, 13);
-                fi;
-                SetSize(S[1], size);
-                SetSize(S[2], size);
-                SetSize(S[3], size);
+            if q mod 28 in [1, 27] then
+                size := 2 * SizePSL(2, 13) * 2;
+            else
+                size := 2 * SizePSL(2, 13);
             fi;
-            if all and q mod 28 in [1, 27] then
+            fused := q mod 28 in [1, 27];
+            storeSize(S[1], size, fused);
+            storeSize(S[2], size, fused);
+            storeSize(S[3], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
                 Append(result, ConjugatesInGeneralGroup(S[2], generatorNormSpMinusSp, 2));
                 Append(result, ConjugatesInGeneralGroup(S[3], generatorNormSpMinusSp, 2));
@@ -3452,14 +3439,12 @@ function(n, q, opts...)
             # 2.L2_25 (p <> 2), L2_25.2 (p = 2)
             LR := ReadAsFunction(Filename(CM_c9lib, "sl225d12.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p <> 2 then
-                    size := 2 * SizePSL(2, 25);
-                else
-                    size := SizePSL(2, 25) * 2;
-                fi;
-                SetSize(S[1], size);
+            if p <> 2 then
+                size := 2 * SizePSL(2, 25);
+            else
+                size := SizePSL(2, 25) * 2;
             fi;
+            storeSize(S[1], size, false);
             Add(result, S[1]);
         fi;
         if (e = 1 and p mod 5 in [0, 1, 4]) or
@@ -3467,15 +3452,14 @@ function(n, q, opts...)
             # Sp4_5 (p <> 2) or PSp4_5 (p = 2)
             LR := ReadAsFunction(Filename(CM_c9lib, "sp45d12.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p <> 2 then
-                    size := SizeSp(4, 5);
-                else
-                    size := SizePSp(4, 5);
-                fi;
-                SetSize(S[1], size);
+            if p <> 2 then
+                size := SizeSp(4, 5);
+            else
+                size := SizePSp(4, 5);
             fi;
-            if all and p <> 2 and p <> 5 then
+            fused := p <> 2 and p <> 5;
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3485,15 +3469,14 @@ function(n, q, opts...)
             # 2.G24.2 (p mod 8 in [1, 7]), 2.G24 otherwise
             LR := ReadAsFunction(Filename(CM_c9lib, "2g24d12.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                if p mod 8 in [1, 7] then
-                    size := 2 * Size(ChevalleyG(4)) * 2;
-                else
-                    size := 2 * Size(ChevalleyG(4));
-                fi;
-                SetSize(S[1], size);
+            if p mod 8 in [1, 7] then
+                size := 2 * Size(ChevalleyG(4)) * 2;
+            else
+                size := 2 * Size(ChevalleyG(4));
             fi;
-            if all and p mod 8 in [1, 7] then
+            fused := p mod 8 in [1, 7];
+            storeSize(S[1], size, fused);
+            if all and fused then
                 Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
             else
                 Add(result, S[1]);
@@ -3503,32 +3486,62 @@ function(n, q, opts...)
             # 2.Suz
             LR := ReadAsFunction(Filename(CM_c9lib, "6suzd12.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                size := 896690995200;
-                SetSize(S[1], size);
-            fi;
+            size := 896690995200;
+            storeSize(S[1], size, false);
             Add(result, S[1]);
         fi;
         if q = 2 then
             # S_14
             LR := ReadAsFunction(Filename(CM_c9lib, "a14d13.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not normaliser then
-                size := 87178291200;
-                SetSize(S[1], size);
-            fi;
+            size := 87178291200;
+            storeSize(S[1], size, false);
             Add(result, S[1]);
         fi;
         if p >= 13 then
             # 2.L2q
             S := AlmostSimpleDefiningCharacteristic_SymplecticSL2(12, q, opts);
-            if not normaliser then
-                size := 2 * SizePSL(2, q);
-                SetSize(S, size);
-            fi;
+            size := 2 * SizePSL(2, q);
+            storeSize(S, size, false);
             Add(result, S);
         fi;
     fi;
+    return result;
+end);
+
+# Return the intersections with Sp(n, q) of the novelty maximal subgroups of
+# almost simple groups with socle PSp(n, q), in the classes opts.classes, as
+# in Magma's ClassicalMaximals; with the option normaliser, their normalisers
+# in CSp(n, q) instead. In C1-C8 they arise only from the graph automorphism
+# of Sp(4, 2 ^ e), cf. Table 8.14 of [BHR13]; the other tables for Sp in its
+# Chapter 8 and Table 3.5.H of [KL90] list none.
+BindGlobal("NoveltiesSymplecticGroup",
+function(n, q, opts)
+    local overgroup, result;
+
+    overgroup := CM_OvergroupOption(opts);
+    result := [];
+
+    if n = 4 and IsEvenInt(q) then
+        if 1 in opts.classes then
+            Add(result, Sp4StabilizerOfIsotropicFlag(q, overgroup));
+        fi;
+        if 2 in opts.classes then
+            # not maximal for q = 4, cf. Table 8.14 of [BHR13]
+            if q <> 4 then
+                Add(result, Sp4OrthogonalImprimitives(1, q, overgroup));
+            fi;
+            Add(result, Sp4OrthogonalImprimitives(-1, q, overgroup));
+        fi;
+        if 3 in opts.classes then
+            Add(result, GammaL1MeetSp4(q, overgroup));
+        fi;
+    fi;
+
+    if 9 in opts.classes then
+        Append(result, C9SubgroupsSymplecticGroupGeneric(n, q, opts));
+    fi;
+
     return result;
 end);
 
@@ -3552,8 +3565,8 @@ function(n, q, opts...)
     fi;
     # classes implementing each option; special and general have no effect
     # for Sp
-    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [1..9],
-                                         general := [1..9], normaliser := [9]));
+    CM_CheckImplementedOptions(opts, rec(novelties := [1..9], special := [1..9],
+                                         general := [1..9], normaliser := [1..9]));
 
     if n < 4 then
         Error("<n> must be at least 4 in case 'S' since",
@@ -3562,6 +3575,10 @@ function(n, q, opts...)
 
     if n = 4 and q = 2 then
         Error("Sp(4, 2) is not quasisimple");
+    fi;
+
+    if IsBound(opts.novelties) and opts.novelties then
+        return NoveltiesSymplecticGroup(n, q, opts);
     fi;
 
     maximalSubgroups := [];
@@ -3581,7 +3598,7 @@ function(n, q, opts...)
         if not (n = 4 and q = 3) then
             Append(maximalSubgroups, C2SubgroupsSymplecticGroupGeneric(n, q, opts));
         else
-            Add(maximalSubgroups, SpNonDegenerateImprimitives(n, q, 2));
+            Add(maximalSubgroups, SpNonDegenerateImprimitives(n, q, 2, CM_OvergroupOption(opts)));
         fi;
     fi;
 
@@ -3592,7 +3609,7 @@ function(n, q, opts...)
         if not (n = 4 and q = 3) then
             Append(maximalSubgroups, C3SubgroupsSymplecticGroupGeneric(n, q, opts));
         else
-            Add(maximalSubgroups, SymplecticSemilinearSp(n, q, 2));
+            Add(maximalSubgroups, SymplecticSemilinearSp(n, q, 2, CM_OvergroupOption(opts)));
         fi;
     fi;
 

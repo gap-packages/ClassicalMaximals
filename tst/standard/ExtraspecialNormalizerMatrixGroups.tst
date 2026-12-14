@@ -44,6 +44,8 @@ gap> TestExtraspecialNormalizerInSp := function(m, q)
 >   G := ExtraspecialNormalizerInSp(m, q);
 >   CheckIsSubsetSp(2 ^ m, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("S", 2 ^ m, q, "normaliser", G,
+>                              ExtraspecialNormalizerInSp(m, q, "normaliser"));
 > end;;
 gap> TestExtraspecialNormalizerInSp(2, 3);
 gap> TestExtraspecialNormalizerInSp(2, 5);

@@ -195,9 +195,12 @@ function(epsilon, d, q, overgroup...)
     return MatrixGroupWithSize(F, generators, size);
 end);
 
+# With <overgroup> "normaliser" (see CM_OvergroupArgument), return its
+# normaliser in CSp(d, q).
 # Construction as in Proposition 11.4 of [HR05]
 BindGlobal("OrthogonalInSp",
-function(epsilon, d, q)
+function(epsilon, d, q, overgroup...)
+    local result;
     if IsOddInt(d) then
     	ErrorNoReturn("<d> must be even");
     fi;
@@ -205,5 +208,12 @@ function(epsilon, d, q)
         ErrorNoReturn("<q> must be even");
     fi;
 
-    return ConjugateToStandardForm(SO(epsilon, d, q), "S", GF(q));
+    result := ConjugateToStandardForm(SO(epsilon, d, q), "S", GF(q));
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # CSp(d, q) = Sp(d, q) x Z(GL(d, q)) for q even
+        return MatrixGroupWithSize(GF(q), Concatenation(GeneratorsOfGroup(result),
+                                                        [Z(q) * IdentityMat(d, GF(q))]),
+                                   Size(result) * (q - 1));
+    fi;
+    return result;
 end);

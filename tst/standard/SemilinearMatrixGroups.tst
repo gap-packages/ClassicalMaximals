@@ -42,6 +42,8 @@ gap> TestSymplecticSemilinearSp := function(n, q, s)
 >   G := SymplecticSemilinearSp(n, q, s);
 >   CheckIsSubsetSp(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("S", n, q, "normaliser", G,
+>                              SymplecticSemilinearSp(n, q, s, "normaliser"));
 > end;;
 gap> TestSymplecticSemilinearSp(4, 7, 2);
 gap> TestSymplecticSemilinearSp(6, 5, 3);
@@ -53,10 +55,25 @@ gap> TestUnitarySemilinearSp := function(n, q)
 >   G := UnitarySemilinearSp(n, q);
 >   CheckIsSubsetSp(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("S", n, q, "normaliser", G,
+>                              UnitarySemilinearSp(n, q, "normaliser"));
 > end;;
 gap> TestUnitarySemilinearSp(4, 7);
 gap> TestUnitarySemilinearSp(8, 5);
 gap> TestUnitarySemilinearSp(6, 5);
+
+# a novelty under the graph automorphism of Sp(4, 2 ^ e)
+gap> TestGammaL1MeetSp4 := function(q)
+>   local G;
+>   G := GammaL1MeetSp4(q);
+>   CheckIsSubsetSp(4, q, G);
+>   CheckSize(G);
+>   CheckOvergroupConstruction("S", 4, q, "normaliser", G, GammaL1MeetSp4(q, "normaliser"));
+> end;;
+gap> TestGammaL1MeetSp4(4);
+gap> TestGammaL1MeetSp4(8);
+gap> GammaL1MeetSp4(3);
+Error, <q> must be even
 
 #
 gap> TestMatricesInducingGaloisGroupOfGFQToSOverGFQ := function(q, s)
