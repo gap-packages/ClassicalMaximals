@@ -241,4 +241,12 @@ gap> CM_ConjugateToGAPOrthogonalForm(Omega(1, 4, 5), -1, InvariantQuadraticForm(
 Error, The forms <from> and <to> must be similar
 
 #
+# a homomorphism with trivial kernel
+gap> r := CM_KernelGenerators([PermutationMat((1, 2), 2, GF(3))], DeterminantMat);;
+gap> r.index;
+2
+gap> List(r.generators, IsOne);
+[ true ]
+
+#
 gap> STOP_TEST("Forms.tst", 0);

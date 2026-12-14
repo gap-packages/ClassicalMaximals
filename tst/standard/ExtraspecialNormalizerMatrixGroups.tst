@@ -151,6 +151,19 @@ Error, <r> ^ <m> must be at least 3 in the unitary case
 gap> ExtraspecialNormalizerInSU(3, 1, 3);
 Error, <q> + 1 must be divisible by <r> (or 4 if <r> = 2) in the unitary case
 
+# Overgroup options of the orthogonal constructions, on small cases, since
+# CheckNormalises tests membership
+gap> CheckOmegaOvergroups := function(type, n, q, construction, arguments)
+>   local G, option;
+>   G := CallFuncList(construction, arguments);
+>   for option in CM_OvergroupOptions do
+>     CheckOvergroupConstruction(type, n, q, option, G,
+>                                CallFuncList(construction, Concatenation(arguments, [option])));
+>   od;
+> end;;
+gap> CheckOmegaOvergroups("O+", 8, 3, ExtraspecialNormalizerInOmega, [3, 3]);
+gap> CheckOmegaOvergroups("O+", 8, 7, ExtraspecialNormalizerInOmega, [3, 7]);
+
 #
 gap> SetInfoLevel(InfoOrb, oldOrbInfoLevel);
 gap> STOP_TEST("ExtraspecialNormalizerMatrixGroups.tst", 0);

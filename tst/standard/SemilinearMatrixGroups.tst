@@ -118,5 +118,40 @@ gap> TestOrthogonalSemilinearOmega(-1, -1, 8, 7);
 gap> TestOrthogonalSemilinearOmega(1, 1, 8, 5);
 gap> TestOrthogonalSemilinearOmega(-1, -1, 8, 5);
 
+# Overgroup options of the orthogonal constructions, on small cases, since
+# CheckNormalises tests membership
+gap> CheckOmegaOvergroups := function(type, n, q, construction, arguments)
+>   local G, option;
+>   G := CallFuncList(construction, arguments);
+>   for option in CM_OvergroupOptions do
+>     CheckOvergroupConstruction(type, n, q, option, G,
+>                                CallFuncList(construction, Concatenation(arguments, [option])));
+>   od;
+> end;;
+gap> CheckOmegaOvergroups("O+", 12, 3, GammaLMeetOmega, [1, 12, 3, 3]);
+gap> CheckOmegaOvergroups("O-", 12, 2, GammaLMeetOmega, [-1, 12, 2, 3]);
+gap> CheckOmegaOvergroups("O+", 8, 3, UnitarySemilinearOmega, [8, 3]);
+gap> CheckOmegaOvergroups("O-", 6, 5, UnitarySemilinearOmega, [6, 5]);
+gap> CheckOmegaOvergroups("O-", 6, 4, UnitarySemilinearOmega, [6, 4]);
+gap> CheckOmegaOvergroups("O+", 8, 3, OrthogonalSemilinearOmega, [1, 1, 8, 3]);
+gap> CheckOmegaOvergroups("O-", 8, 3, OrthogonalSemilinearOmega, [-1, -1, 8, 3]);
+gap> CheckOmegaOvergroups("O-", 4, 5, OrthogonalSemilinearOmega, [-1, -1, 4, 5]);
+gap> CheckOmegaOvergroups("O-", 8, 2, OrthogonalSemilinearOmega, [-1, -1, 8, 2]);
+gap> CheckOmegaOvergroups("O+", 6, 5, OrthogonalSemilinearOmega, [1, 0, 6, 5]);
+gap> CheckOmegaOvergroups("O-", 6, 3, OrthogonalSemilinearOmega, [-1, 0, 6, 3]);
+
+# Novelties of Omega+(8, q) under triality
+gap> TestOmegaPlus8Novelty := function(construction, q)
+>   local G;
+>   G := construction(q);
+>   CheckIsSubsetOmega(1, 8, q, G);
+>   CheckSize(G);
+>   CheckOmegaOvergroups("O+", 8, q, construction, [q]);
+> end;;
+gap> TestOmegaPlus8Novelty(OmegaPlus8StabilizerOfMinusLineAndGU3, 2);
+gap> TestOmegaPlus8Novelty(OmegaPlus8StabilizerOfMinusLineAndGU3, 3);
+gap> TestOmegaPlus8Novelty(OmegaPlus8ImprimitiveSemilinear, 2);
+gap> TestOmegaPlus8Novelty(OmegaPlus8ImprimitiveSemilinear, 3);
+
 #
 gap> STOP_TEST("SemilinearMatrixGroups.tst", 0);
