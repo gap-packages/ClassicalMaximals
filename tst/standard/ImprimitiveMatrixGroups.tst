@@ -187,6 +187,8 @@ gap> TestOmegaPlus8Novelty := function(construction, q)
 > end;;
 gap> TestOmegaPlus8Novelty(OmegaPlus8ImprimitiveAGL32, 3);
 gap> TestOmegaPlus8Novelty(OmegaPlus8ImprimitiveAGL32, 5);
+gap> OmegaPlus8ImprimitiveAGL32(9);
+Error, <q> must be an odd prime
 
 #
 gap> SetInfoLevel(InfoOrb, oldOrbInfoLevel);
