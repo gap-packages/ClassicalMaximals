@@ -9,6 +9,10 @@ This file describes changes in the ClassicalMaximals package.
     too small: (3.)L3(q^2).2 in SU(9, q) by a factor 3 if q = 8 mod 9,
     e.g. in SU(9, 8), and 2.M22 in SU(10, q) by a factor 5 if 5
     divides q + 1, e.g. in SU(10, 19)
+  - Fix the C9 subgroups of type 2.L2(13) of Sp(12, q) for q = p^3:
+    if q = 1 or 27 mod 28, three of their six classes were missing,
+    e.g. in Sp(12, 27); otherwise their stored order was too large by
+    a factor 2, e.g. 4368 instead of 2184 in Sp(12, 125)
 
 ## 1.3 (2026-12-10)
 
