@@ -137,5 +137,13 @@ gap> CheckOmegaOvergroups("O+", 8, 4, SymplecticTensorInducedDecompositionStabil
 gap> CheckOmegaOvergroups("O", 9, 5, OrthogonalOddTensorInducedDecompositionStabilizerInOmega, [3, 2, 5]);
 gap> CheckOmegaOvergroups("O+", 16, 3, OrthogonalEvenTensorInducedDecompositionStabilizerInOmega, [-1, 4, 2, 3]);
 
+# t = 2 and m mod 4 = 2, where the transposition lies outside SO; the last
+# case is too large for CheckNormalises
+gap> CheckOmegaOvergroups("O+", 4, 5, SymplecticTensorInducedDecompositionStabilizerInOmega, [2, 2, 5]);
+gap> CheckOmegaOvergroups("O+", 4, 4, SymplecticTensorInducedDecompositionStabilizerInOmega, [2, 2, 4]);
+gap> G := OrthogonalEvenTensorInducedDecompositionStabilizerInOmega(-1, 6, 2, 3, "special");;
+gap> CheckIsSubsetOvergroup("O+", 36, 3, "special", G);
+gap> CheckSize(G);
+
 #
 gap> STOP_TEST("TensorInducedMatrixGroups.tst", 0);

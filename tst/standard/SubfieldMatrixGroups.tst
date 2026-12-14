@@ -153,6 +153,7 @@ gap> CheckOmegaOvergroups("O+", 6, 9, SubfieldOmega, [1, 6, 3, 2, 1, 1]);
 gap> CheckOmegaOvergroups("O+", 6, 9, SubfieldOmega, [1, 6, 3, 2, 1, -1]);
 gap> CheckOmegaOvergroups("O+", 6, 25, SubfieldOmega, [1, 6, 5, 2, 1, 1]);
 gap> CheckOmegaOvergroups("O+", 6, 25, SubfieldOmega, [1, 6, 5, 2, 1, -1]);
+gap> CheckOmegaOvergroups("O+", 6, 27, SubfieldOmega, [1, 6, 3, 3, 1, 1]);
 
 #
 gap> SetInfoLevel(InfoOrb, oldOrbInfoLevel);
