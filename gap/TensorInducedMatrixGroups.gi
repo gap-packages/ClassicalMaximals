@@ -143,8 +143,12 @@ end);
 # Note, though, that the structure of G / Z(G) given there is incorrect and
 # that one should rather consult Table 2.10 of [BHR13] on that (which, however, 
 # gives the structure of G, not G / Z(G)!).
+# With <overgroup> "general" (see CM_OvergroupArgument), return the
+# normaliser GU(m, q) tensor-wreath S_t in GU(m ^ t, q) instead; with
+# "normaliser", its product with Z(GL(m ^ t, q ^ 2)), which preserves no
+# form.
 BindGlobal("TensorInducedDecompositionStabilizerInSU",
-function(m, t, q)
+function(m, t, q, overgroup...)
     local F, gensOfSUm, I, D, C, generatorsOfHInSU, i, H, E, U, S, zeta, mu,
     size, scalingMatrix, d, generator, k, result;
     if not t > 1 or not m > 1 then
@@ -154,6 +158,23 @@ function(m, t, q)
     F := GF(q ^ 2);
     d := m ^ t;
     zeta := PrimitiveRoot(F);
+    overgroup := CM_OvergroupArgument(overgroup);
+
+    if overgroup in ["general", "normaliser"] then
+        # the kernel of GU(m, q) ^ t -> GU(m ^ t, q) has order (q + 1) ^ (t - 1)
+        size := SizeSU(m, q) ^ t * (q + 1) * Factorial(t);
+        H := TensorWreathProduct(ConjugateToSesquilinearForm(GU(m, q), "U",
+                                                             AntidiagonalMat(m, F), F),
+                                 SymmetricGroup(t));
+        result := MatrixGroupWithSize(F, GeneratorsOfGroup(H), size);
+        result := CM_ConjugateToGAPUnitaryForm(result, AntidiagonalMat(d, F), F);
+        if overgroup = "normaliser" then
+            return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                        [zeta * IdentityMat(d, F)]),
+                                       size * (q - 1));
+        fi;
+        return result;
+    fi;
     D := DiagonalMat(Concatenation([zeta], 
                                    List([1..m - 2], i -> zeta ^ 0),
                                    [zeta ^ (- q)]));

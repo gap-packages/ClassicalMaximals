@@ -23,6 +23,10 @@ gap> TestTensorProductStabilizerInSU := function(d1, d2, q)
 >   G := TensorProductStabilizerInSU(d1, d2, q);
 >   CheckIsSubsetSU(d1 * d2, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("U", d1 * d2, q, "general", G,
+>                              TensorProductStabilizerInSU(d1, d2, q, "general"));
+>   CheckOvergroupConstruction("U", d1 * d2, q, "normaliser", G,
+>                              TensorProductStabilizerInSU(d1, d2, q, "normaliser"));
 > end;;
 gap> TestTensorProductStabilizerInSU(2, 3, 2);
 gap> TestTensorProductStabilizerInSU(2, 3, 3);

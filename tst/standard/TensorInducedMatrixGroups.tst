@@ -20,12 +20,20 @@ gap> TestTensorInducedDecompositionStabilizerInSU := function(m, t, q)
 >   G := TensorInducedDecompositionStabilizerInSU(m, t, q);
 >   CheckIsSubsetSU(m ^ t, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("U", m ^ t, q, "general", G,
+>                              TensorInducedDecompositionStabilizerInSU(m, t, q, "general"));
+>   CheckOvergroupConstruction("U", m ^ t, q, "normaliser", G,
+>                              TensorInducedDecompositionStabilizerInSU(m, t, q, "normaliser"));
 > end;;
 gap> TestTensorInducedDecompositionStabilizerInSU(2, 2, 7);
 gap> TestTensorInducedDecompositionStabilizerInSU(2, 2, 5);
 gap> TestTensorInducedDecompositionStabilizerInSU(3, 2, 3);
 gap> TestTensorInducedDecompositionStabilizerInSU(3, 3, 3);
-gap> TestTensorInducedDecompositionStabilizerInSU(3, 2, 5);
+
+# CheckNormalises for the overgroups would take minutes here
+gap> G := TensorInducedDecompositionStabilizerInSU(3, 2, 5);;
+gap> CheckIsSubsetSU(9, 5, G);
+gap> CheckSize(G);
 
 #
 gap> TestTensorInducedDecompositionStabilizerInSp := function(m, t, q)

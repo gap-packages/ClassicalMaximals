@@ -35,13 +35,23 @@ gap> TestSUStabilizerOfIsotropicSubspace := function(n, q, k)
 >   G := SUStabilizerOfIsotropicSubspace(n, q, k);
 >   CheckIsSubsetSU(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("U", n, q, "general", G,
+>                              SUStabilizerOfIsotropicSubspace(n, q, k, "general"));
+>   CheckOvergroupConstruction("U", n, q, "normaliser", G,
+>                              SUStabilizerOfIsotropicSubspace(n, q, k, "normaliser"));
 > end;;
 gap> TestSUStabilizerOfIsotropicSubspace(4, 3, 2);
 gap> TestSUStabilizerOfIsotropicSubspace(3, 5, 1);
 gap> TestSUStabilizerOfIsotropicSubspace(3, 4, 1);
 gap> TestSUStabilizerOfIsotropicSubspace(4, 3, 1);
 gap> TestSUStabilizerOfIsotropicSubspace(3, 8, 1);
-gap> TestSUStabilizerOfIsotropicSubspace(5, 16, 2);
+
+# CheckNormalises for the overgroups would take too long here
+gap> G := SUStabilizerOfIsotropicSubspace(5, 16, 2);;
+gap> CheckIsSubsetSU(5, 16, G);
+gap> CheckSize(G);
+
+#
 gap> G := SUStabilizerOfIsotropicSubspace(3, 8, 1);;
 gap> Size(Group(GeneratorsOfGroup(G))) = Size(G);
 true
@@ -52,6 +62,10 @@ gap> TestSUStabilizerOfNonDegenerateSubspace := function(n, q, k)
 >   G := SUStabilizerOfNonDegenerateSubspace(n, q, k);
 >   CheckIsSubsetSU(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("U", n, q, "general", G,
+>                              SUStabilizerOfNonDegenerateSubspace(n, q, k, "general"));
+>   CheckOvergroupConstruction("U", n, q, "normaliser", G,
+>                              SUStabilizerOfNonDegenerateSubspace(n, q, k, "normaliser"));
 > end;;
 gap> TestSUStabilizerOfNonDegenerateSubspace(5, 3, 2);
 gap> TestSUStabilizerOfNonDegenerateSubspace(6, 3, 2);

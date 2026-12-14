@@ -21,11 +21,19 @@ gap> TestSUIsotropicImprimitives := function(n, q)
 >   G := SUIsotropicImprimitives(n, q);
 >   CheckIsSubsetSU(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("U", n, q, "general", G,
+>                              SUIsotropicImprimitives(n, q, "general"));
+>   CheckOvergroupConstruction("U", n, q, "normaliser", G,
+>                              SUIsotropicImprimitives(n, q, "normaliser"));
 > end;;
 gap> TestSUIsotropicImprimitives(6, 2);
 gap> TestSUIsotropicImprimitives(4, 3);
 gap> TestSUIsotropicImprimitives(2, 5);
-gap> TestSUIsotropicImprimitives(4, 5^2);
+
+# CheckNormalises for the overgroups would need more than 8 GB here
+gap> G := SUIsotropicImprimitives(4, 5^2);;
+gap> CheckIsSubsetSU(4, 5^2, G);
+gap> CheckSize(G);
 
 #
 gap> TestSUNonDegenerateImprimitives := function(n, q, t)
@@ -33,6 +41,10 @@ gap> TestSUNonDegenerateImprimitives := function(n, q, t)
 >   G := SUNonDegenerateImprimitives(n, q, t);
 >   CheckIsSubsetSU(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("U", n, q, "general", G,
+>                              SUNonDegenerateImprimitives(n, q, t, "general"));
+>   CheckOvergroupConstruction("U", n, q, "normaliser", G,
+>                              SUNonDegenerateImprimitives(n, q, t, "normaliser"));
 > end;;
 gap> TestSUNonDegenerateImprimitives(6, 3, 3);
 gap> TestSUNonDegenerateImprimitives(9, 2, 3);
