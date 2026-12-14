@@ -68,22 +68,72 @@ function(S, C, r)
     return Concatenation([S], List([1..r - 1], i -> CM_ConjugateWithForms(S, C ^ i)));
 end);
 
-# Options that only the C9 constructions read; C1-C8 would silently return
-# their ordinary maximal subgroups instead.
-BindGlobal("CM_C9OnlyOptions", ["novelties", "special", "general", "normaliser"]);
+# Options that not every class implements; a class without them would
+# silently return its ordinary maximal subgroups instead.
+BindGlobal("CM_ClassRestrictedOptions", ["novelties", "special", "general", "normaliser"]);
 
-BindGlobal("CM_CheckC9OnlyOptions",
-function(opts)
+# <implemented> maps each of CM_ClassRestrictedOptions to the classes
+# implementing it for one type.
+BindGlobal("CM_CheckImplementedOptions",
+function(opts, implemented)
     local name;
 
-    if IsSubset([9], opts.classes) then
-        return;
-    fi;
-    for name in CM_C9OnlyOptions do
-        if IsBound(opts.(name)) and opts.(name) then
-            ErrorNoReturn("option <", name, "> is implemented only for class C9");
+    for name in CM_ClassRestrictedOptions do
+        if not IsBound(opts.(name)) or not opts.(name) then
+            continue;
+        fi;
+        if not IsSubset(implemented.(name), opts.classes) then
+            ErrorNoReturn("option <", name, "> is implemented only for classes ",
+                          implemented.(name));
         fi;
     od;
+end);
+
+BindGlobal("CM_OvergroupOptions", ["special", "general", "normaliser"]);
+
+# Return |X : G| for the quasisimple group G of <type> (as for
+# ClassicalMaximalsGeneric) and the group X of the option <option>: SO for
+# "special", GL, GU or GO for "general", the conformal group for
+# "normaliser". As in Magma, each option implies the ones before it, so an
+# option without effect for <type> gives the X of the one before it.
+#
+# The normaliser in X of a subgroup H of G with N_G(H) = H then has order
+# |H| * |X : G| / c, where c is the number of G-classes that X fuses with
+# the class of H.
+BindGlobal("CM_OvergroupIndex",
+function(type, n, q, option)
+    local indices;
+
+    if type = "L" then
+        indices := [1, q - 1, q - 1];
+    elif type = "U" then
+        indices := [1, q + 1, q ^ 2 - 1];
+    elif type = "S" then
+        indices := [1, 1, q - 1];
+    elif IsOddInt(n) then
+        # GO = SO x <-I>; a scalar a has multiplier a ^ 2
+        indices := [2, 4, 2 * (q - 1)];
+    elif IsOddInt(q) then
+        indices := [2, 4, 4 * (q - 1)];
+    else
+        # SO = GO in characteristic 2
+        indices := [2, 2, 2 * (q - 1)];
+    fi;
+    return indices[Position(CM_OvergroupOptions, option)];
+end);
+
+# Return the strongest of the options in CM_OvergroupOptions set in <opts>,
+# or fail if none is set; it is the <overgroup> argument of the
+# constructions.
+BindGlobal("CM_OvergroupOption",
+function(opts)
+    local set;
+
+    set := Filtered(CM_OvergroupOptions, name -> IsBound(opts.(name)) and opts.(name));
+    if IsEmpty(set) then
+        return fail;
+    fi;
+    return Last(set);
 end);
 
 InstallGlobalFunction(ClassicalMaximalsGeneric,
@@ -132,19 +182,22 @@ end);
 
 BindGlobal("C1SubgroupsSpecialLinearGroupGeneric",
 function(n, q, opts...)
-    local all;
+    local all, overgroup;
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
+    overgroup := CM_OvergroupOption(opts);
     if all then
-        return List([1..n-1], k -> SLStabilizerOfSubspace(n, q, k));
+        return List([1..n-1], k -> SLStabilizerOfSubspace(n, q, k, overgroup));
     else
-        return List([1..QuoInt(n, 2)], k -> SLStabilizerOfSubspace(n, q, k));
+        return List([1..QuoInt(n, 2)], k -> SLStabilizerOfSubspace(n, q, k, overgroup));
     fi;
 end);
 
 BindGlobal("C2SubgroupsSpecialLinearGroupGeneric",
 function(n, q, opts...)
-    local t, divisors, result;
+    local t, divisors, result, overgroup;
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
     divisors := List(DivisorsInt(n));
     RemoveSet(divisors, 1);
     result := [];
@@ -154,14 +207,17 @@ function(n, q, opts...)
         if (n > 2 and t = n and q <= 4) or (t = n / 2 and q = 2) then
             continue;  
         fi;
-        Add(result, ImprimitivesMeetSL(n, q, t));
+        Add(result, ImprimitivesMeetSL(n, q, t, overgroup));
     od;
     return result;
 end);
 
 BindGlobal("C3SubgroupsSpecialLinearGroupGeneric",
 function(n, q, opts...)
-    return List(PrimeDivisors(n), s -> GammaLMeetSL(n, q, s));
+    local overgroup;
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
+    return List(PrimeDivisors(n), s -> GammaLMeetSL(n, q, s, overgroup));
 end);
 
 BindGlobal("C4SubgroupsSpecialLinearGroupGeneric",
@@ -183,7 +239,8 @@ function(n, q, opts...)
     
     generatorGLMinusSL := GLMinusSL(n, q);
     for n1 in divisorListOfn do
-        tensorProductSubgroup := TensorProductStabilizerInSL(n1, QuoInt(n, n1), q);
+        tensorProductSubgroup := TensorProductStabilizerInSL(n1, QuoInt(n, n1), q,
+                                                             CM_OvergroupOption(opts));
         # Cf. Tables 3.5.A and 3.5.G in [KL90]
         if all then
             numberOfConjugates := Gcd([q - 1, n1, QuoInt(n, n1)]);
@@ -215,7 +272,7 @@ function(n, q, opts...)
     result := [];
     for degreeOfExtension in primeDivisorsOfe do
         f := QuoInt(e, degreeOfExtension);
-        subfieldGroup := SubfieldSL(n, p, e, f);
+        subfieldGroup := SubfieldSL(n, p, e, f, CM_OvergroupOption(opts));
         # Cf. Tables 3.5.A and 3.5.G in [KL90]
         if all then
             numberOfConjugates := Gcd(n, QuoInt(q - 1, p ^ f - 1));
@@ -255,7 +312,8 @@ function(n, q, opts...)
     # Cf. Table 4.6.B and the corresponding definition in [KL90]
     if IsOddInt(r) then
         if IsOddInt(e) and e = OrderMod(p, r) then
-            extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSL(r, m, q);
+            extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSL(r, m, q,
+                                                                         CM_OvergroupOption(opts));
             # Cf. Tables 3.5.A and 3.5.G in [KL90]
             if all then
                 numberOfConjugates := Gcd(n, q - 1);
@@ -272,7 +330,8 @@ function(n, q, opts...)
     elif m >= 2 then
         # n = 2 ^ m >= 4
         if e = 1 and (q - 1) mod 4 = 0 then
-            extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSL(2, m, q);
+            extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSL(2, m, q,
+                                                                         CM_OvergroupOption(opts));
             # Cf. Tables 3.5.A and 3.5.G in [KL90]
             if all then
                 numberOfConjugates := Gcd(n, q - 1);
@@ -289,7 +348,8 @@ function(n, q, opts...)
     else
         # n = 2
         if e = 1 and (q - 1) mod 2 = 0 then
-            extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSL(2, 1, q);
+            extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSL(2, 1, q,
+                                                                         CM_OvergroupOption(opts));
             if all and ((q - 1) mod 8 = 0 or (q - 7) mod 8 = 0) then
                 # Cf. Tables 3.5.A and 3.5.G in [KL90]
                 numberOfConjugates := Gcd(n, q - 1);
@@ -297,7 +357,7 @@ function(n, q, opts...)
                                                         generatorGLMinusSL,
                                                         numberOfConjugates));
             else
-                Add(result, ExtraspecialNormalizerInSL(2, 1, q));
+                Add(result, extraspecialNormalizerSubgroup);
             fi;
         fi;
     fi;
@@ -331,7 +391,8 @@ function(n, q, opts...)
         if m < 3 then
             continue;
         fi;
-        tensorInducedSubgroup := TensorInducedDecompositionStabilizerInSL(m, t, q);
+        tensorInducedSubgroup := TensorInducedDecompositionStabilizerInSL(m, t, q,
+                                                                          CM_OvergroupOption(opts));
         # Cf. Tables 3.5.A and 3.5.G in [KL90]
         if all then
             numberOfConjugates := Gcd(q - 1, m ^ (t - 1));
@@ -365,7 +426,7 @@ function(n, q, opts...)
     generatorGLMinusSL := GLMinusSL(n, q);
 
     if IsEvenInt(n) then
-        symplecticSubgroup := SymplecticNormalizerInSL(n, q);
+        symplecticSubgroup := SymplecticNormalizerInSL(n, q, CM_OvergroupOption(opts));
         # Cf. Tables 3.5.A and 3.5.G in [KL90]
         if all then
             numberOfConjugatesSymplectic := Gcd(q - 1, QuoInt(n, 2));
@@ -378,7 +439,7 @@ function(n, q, opts...)
     fi;
 
     if IsEvenInt(e) then
-        unitarySubgroup := UnitaryNormalizerInSL(n, q);
+        unitarySubgroup := UnitaryNormalizerInSL(n, q, CM_OvergroupOption(opts));
         # Cf. Tables 3.5.A and 3.5.G in [KL90]
         if all then
             numberOfConjugatesUnitary := Gcd(p ^ QuoInt(e, 2) - 1, n);
@@ -392,7 +453,7 @@ function(n, q, opts...)
 
     if IsOddInt(q) then
         if IsOddInt(n) then
-            orthogonalSubgroup := OrthogonalNormalizerInSL(0, n, q);
+            orthogonalSubgroup := OrthogonalNormalizerInSL(0, n, q, CM_OvergroupOption(opts));
             # Cf. Tables 3.5.A and 3.5.G in [KL90]
             if all then
                 numberOfConjugatesOrthogonal := Gcd(q - 1, n);
@@ -410,7 +471,8 @@ function(n, q, opts...)
                 numberOfConjugatesOrthogonal := 1;
             fi;
             for epsilon in [1, -1] do
-                orthogonalSubgroup := OrthogonalNormalizerInSL(epsilon, n, q);
+                orthogonalSubgroup := OrthogonalNormalizerInSL(epsilon, n, q,
+                                                               CM_OvergroupOption(opts));
                 Append(result, ConjugatesInGeneralGroup(orthogonalSubgroup,
                                                         generatorGLMinusSL,
                                                         numberOfConjugatesOrthogonal));
@@ -1240,6 +1302,57 @@ function(n, q, opts...)
     return result;
 end);
 
+# Return the intersections with SL(n, q) of the novelty maximal subgroups of
+# almost simple groups with socle PSL(n, q), in the classes opts.classes, as
+# in Magma's ClassicalMaximals; with an overgroup option, their normalisers
+# instead. They are the subgroups that the tables in Chapter 8 of [BHR13]
+# list as maximal only in extensions of PSL(n, q).
+BindGlobal("NoveltiesSpecialLinearGroup",
+function(n, q, opts)
+    local overgroup, e, result, k;
+
+    overgroup := CM_OvergroupOption(opts);
+    e := PrimePowersInt(q)[2];
+    result := [];
+
+    if 1 in opts.classes then
+        # the graph automorphism swaps the stabilizers of a k-space and of an
+        # (n - k)-space
+        for k in [1..QuoInt(n - 1, 2)] do
+            Add(result, SLStabilizerOfIncidentSubspaces(n, q, k, overgroup));
+            Add(result, SLStabilizerOfComplementarySubspaces(n, q, k, overgroup));
+        od;
+    fi;
+
+    if 2 in opts.classes then
+        if n = 2 and q in [7, 9, 11] then
+            Add(result, ImprimitivesMeetSL(2, q, 2, overgroup));
+        elif n = 4 and q = 3 then
+            Add(result, ImprimitivesMeetSL(4, q, 2, overgroup));
+        elif n = 4 and q = 5 then
+            Add(result, ImprimitivesMeetSL(4, q, 4, overgroup));
+        fi;
+    fi;
+
+    if 3 in opts.classes then
+        if (n = 2 and q in [7, 9]) or (n = 3 and q = 4) then
+            Add(result, GammaLMeetSL(n, q, n, overgroup));
+        fi;
+    fi;
+
+    if 6 in opts.classes then
+        if n = 2 and e = 1 and q mod 40 in [11, 19, 21, 29] then
+            Add(result, ExtraspecialNormalizerInSL(2, 1, q, overgroup));
+        fi;
+    fi;
+
+    if 9 in opts.classes then
+        Append(result, C9SubgroupsSpecialLinearGroupGeneric(n, q, opts));
+    fi;
+
+    return result;
+end);
+
 InstallGlobalFunction(MaximalSubgroupClassRepsSpecialLinearGroup,
 function(n, q, opts...)
     local maximalSubgroups, factorisation, p, e;
@@ -1258,12 +1371,18 @@ function(n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
-    CM_CheckC9OnlyOptions(opts);
+    # classes implementing each option; special has no effect for SL
+    CM_CheckImplementedOptions(opts, rec(novelties := [1..9], special := [1..9],
+                                         general := [1..9], normaliser := [1..9]));
 
     maximalSubgroups := [];
 
     if (n = 2 and q <= 3) then
         Error("SL(2, 2) and SL(2, 3) are soluble");
+    fi;
+
+    if IsBound(opts.novelties) and opts.novelties then
+        return NoveltiesSpecialLinearGroup(n, q, opts);
     fi;
  
     factorisation := PrimePowersInt(q);
@@ -1294,18 +1413,18 @@ function(n, q, opts...)
         elif n = 2 then
             # Cf. Lemma 3.1.3 and Theorem 6.3.10 in [BHR13]
             if not q in [5, 7, 9, 11] then
-                Add(maximalSubgroups, ImprimitivesMeetSL(2, q, 2));
+                Add(maximalSubgroups, ImprimitivesMeetSL(2, q, 2, CM_OvergroupOption(opts)));
             fi;
         else
             # n = 4
 
             # Cf. Proposition 3.3.2 in [BHR13]
             if q >= 7 then
-                Add(maximalSubgroups, ImprimitivesMeetSL(4, q, 4));
+                Add(maximalSubgroups, ImprimitivesMeetSL(4, q, 4, CM_OvergroupOption(opts)));
             fi;
             # Cf. Proposition 3.3.3 in [BHR13]
             if q > 3 then
-                Add(maximalSubgroups, ImprimitivesMeetSL(4, q, 2));
+                Add(maximalSubgroups, ImprimitivesMeetSL(4, q, 2, CM_OvergroupOption(opts)));
             fi;
         fi;
     fi;
@@ -2501,7 +2620,9 @@ function(n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
-    CM_CheckC9OnlyOptions(opts);
+    # classes implementing each option; special has no effect for SU
+    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [1..9],
+                                         general := [9], normaliser := [9]));
 
     if n < 3 then
         Error("<n> must be at least 3 in case 'U' since",
@@ -3429,7 +3550,10 @@ function(n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
-    CM_CheckC9OnlyOptions(opts);
+    # classes implementing each option; special and general have no effect
+    # for Sp
+    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [1..9],
+                                         general := [1..9], normaliser := [9]));
 
     if n < 4 then
         Error("<n> must be at least 4 in case 'S' since",
@@ -5383,7 +5507,9 @@ function(epsilon, n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
-    CM_CheckC9OnlyOptions(opts);
+    # classes implementing each option
+    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [9],
+                                         general := [9], normaliser := [9]));
 
     if epsilon = 0 and IsEvenInt(n) then
         ErrorNoReturn("Degree must be odd for type 'O'");

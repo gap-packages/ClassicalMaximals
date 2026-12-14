@@ -6,6 +6,8 @@ gap> TestTensorProductStabilizerInSL := function(d1, d2, q)
 >   G := TensorProductStabilizerInSL(d1, d2, q);
 >   CheckIsSubsetSL(d1 * d2, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("L", d1 * d2, q, "general", G,
+>                              TensorProductStabilizerInSL(d1, d2, q, "general"));
 > end;;
 gap> TestTensorProductStabilizerInSL(2, 3, 2);
 gap> TestTensorProductStabilizerInSL(2, 3, 3);

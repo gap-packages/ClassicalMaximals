@@ -1,6 +1,10 @@
+# Return the subgroup of SL(d1 * d2, q) stabilizing a tensor decomposition
+# of the natural module with factors of dimensions d1 and d2; with
+# <overgroup> "general" or "normaliser" (see CM_OvergroupArgument), its
+# normaliser GL(d1, q) o GL(d2, q) in GL(d1 * d2, q).
 # Construction as in Proposition 7.1 of [HR05]
 BindGlobal("TensorProductStabilizerInSL",
-function(d1, d2, q)
+function(d1, d2, q, overgroup...)
     local F, d, c, k, g, zeta, C, Id1, Id2, gens, SLd1Gens, SLd2Gens,
     diagonalGenerator1, diagonalGenerator2, solution, size;
     if not d1 > 1 or not d1 < d2 then
@@ -39,6 +43,11 @@ function(d1, d2, q)
     fi;
 
     # Size according to Table 2.7 in [BHR13]
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        Append(gens, [KroneckerProduct(GLMinusSL(d1, q), Id2),
+                      KroneckerProduct(Id1, GLMinusSL(d2, q))]);
+        return MatrixGroupWithSize(F, gens, SizeSL(d1, q) * SizeSL(d2, q) * (q - 1));
+    fi;
     size := SizeSL(d1, q) * SizeSL(d2, q) * g;
     return MatrixGroupWithSize(F, gens, size);
 end);
