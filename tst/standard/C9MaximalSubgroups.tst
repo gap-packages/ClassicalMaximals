@@ -270,6 +270,10 @@ gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,13, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,19, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,2, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,7, rec(all:=false));
+
+# L2(11) < 2.M22 < Omega-(10, 7)
+gap> List(C9SubgroupsOrthogonalGroupGeneric(-1, 10, 7, rec(all := false)), Size);
+[ 39916800, 887040, 276595200 ]
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,11,5, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,11,7, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,11,13, rec(all:=false));
