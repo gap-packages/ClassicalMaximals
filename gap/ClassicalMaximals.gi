@@ -3400,6 +3400,14 @@ function(n, q, opts...)
             fi;
             Add(result, S);
         fi;
+        if p = 5 and e > 1 then
+            # 2.S4q; for q = 5 this is Sp4_5 above
+            S := AlmostSimpleDefiningCharacteristic_sp4qdim12(q, opts);
+            if not normaliser then
+                SetSize(S, SizeSp(4, q));
+            fi;
+            Add(result, S);
+        fi;
     fi;
     return result;
 end);
