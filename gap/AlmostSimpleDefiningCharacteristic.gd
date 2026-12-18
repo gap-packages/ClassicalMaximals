@@ -18,6 +18,7 @@ DeclareGlobalFunction("AlmostSimpleDefiningCharacteristic_u4qdim10");
 DeclareGlobalFunction("AlmostSimpleDefiningCharacteristic_l5qdim10");
 DeclareGlobalFunction("AlmostSimpleDefiningCharacteristic_u5qdim10");
 DeclareGlobalFunction("AlmostSimpleDefiningCharacteristic_sp4qdim10");
+DeclareGlobalFunction("AlmostSimpleDefiningCharacteristic_sp4qdim12");
 DeclareGlobalFunction("AlmostSimpleDefiningCharacteristic_TwoO7");
 DeclareGlobalFunction("AlmostSimpleDefiningCharacteristic_TwoOminus8");
 DeclareGlobalFunction("CM_Spin8Minus");
