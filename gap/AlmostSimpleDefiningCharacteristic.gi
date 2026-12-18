@@ -206,10 +206,12 @@ function(q, opts...)
     H := GroupByGenerators(Concatenation(MTX.Generators(T), [u]));
     G := CM_OverSmallerField(GModuleByMats(GeneratorsOfGroup(H), GF(q^3)), H);
     Assert(0, Size(FieldOfMatrixGroup(G)) = q);
-    G := ConjugateToStandardFormAutoType(G, GF(q));
     if normaliser then
-        return G;
+        # G preserves the form of SL(2, q^3) only up to scalars
+        return G ^ ConjugateToStandardForm(GroupByGenerators([G.1, G.2]), "S",
+                                           GF(q))!.baseChangeMatrix;
     fi;
+    G := ConjugateToStandardFormAutoType(G, GF(q));
     return ConjugateToStandardFormAutoType(GroupByGenerators([G.1, G.2, G.4]), GF(q));
 end);
 
