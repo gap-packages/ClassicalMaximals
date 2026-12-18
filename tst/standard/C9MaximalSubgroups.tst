@@ -188,22 +188,6 @@ gap> TestC9SubgroupsSymplecticGroupGeneric(6,5^2, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(6,11, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(6,3^2, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(6,2^2, rec(all:=false));
-
-# with normaliser: 2.A7 < Sp(6, 9) together with the scalars; CSp(6, 9)
-# fuses two classes, so the order is 5040 * 8 / 2
-gap> oldRecogInfoLevel := InfoLevel(InfoRecog);;
-gap> SetInfoLevel(InfoRecog, 0);
-gap> G := Last(C9SubgroupsSymplecticGroupGeneric(6, 9, rec(normaliser := true)));;
-gap> Size(RecogniseGroup(G)) = 5040 * 8 / 2;
-true
-gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
-# Two classes of the novelty 2.L2(7) < Sp(6, 9), each stabilised by delta
-# (Table 8.29 of [BHR13]), so their modules are not isomorphic
-gap> TestC9SubgroupsSymplecticGroupGeneric(6,9, rec(novelties:=true));
-gap> L := C9SubgroupsSymplecticGroupGeneric(6, 9, rec(novelties := true));;
-gap> MTX.IsomorphismModules(GModuleByMats([L[1].1, L[1].2], GF(9)),
->                           GModuleByMats([L[2].1, L[2].2], GF(9)));
-fail
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,5, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,5, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,11, rec(all:=false));
@@ -224,6 +208,23 @@ gap> List(C9SubgroupsSymplecticGroupGeneric(12, 2^2), Size);
 [ 4680000 ]
 gap> C9SubgroupsSymplecticGroupGeneric(12, 2^3);
 [  ]
+
+# with normaliser: 2.A7 < Sp(6, 9) together with the scalars; CSp(6, 9)
+# fuses two classes, so the order is 5040 * 8 / 2
+gap> oldRecogInfoLevel := InfoLevel(InfoRecog);;
+gap> SetInfoLevel(InfoRecog, 0);
+gap> G := Last(C9SubgroupsSymplecticGroupGeneric(6, 9, rec(normaliser := true)));;
+gap> Size(RecogniseGroup(G)) = 5040 * 8 / 2;
+true
+gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
+
+# Two classes of the novelty 2.L2(7) < Sp(6, 9), each stabilised by delta
+# (Table 8.29 of [BHR13]), so their modules are not isomorphic
+gap> TestC9SubgroupsSymplecticGroupGeneric(6,9, rec(novelties:=true));
+gap> L := C9SubgroupsSymplecticGroupGeneric(6, 9, rec(novelties := true));;
+gap> MTX.IsomorphismModules(GModuleByMats([L[1].1, L[1].2], GF(9)),
+>                           GModuleByMats([L[2].1, L[2].2], GF(9)));
+fail
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,3,11, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,3,11, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,3,7^2, rec(all:=false));
