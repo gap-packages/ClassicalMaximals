@@ -208,6 +208,17 @@ gap> List(C9SubgroupsSymplecticGroupGeneric(12, 2^2), Size);
 [ 4680000 ]
 gap> C9SubgroupsSymplecticGroupGeneric(12, 2^3);
 [  ]
+
+# 2.S4(q) < Sp(12, q) for p = 5, cf. Table 8.81 in [BHR13]
+gap> List(C9SubgroupsSymplecticGroupGeneric(12, 5^2), Size);
+[ 95214600000000 ]
+gap> TestC9SubgroupsSymplecticGroupGeneric(12, 5^2);
+gap> G := C9SubgroupsSymplecticGroupGeneric(12, 5^2, rec(normaliser := true))[1];;
+gap> oldRecogInfoLevel := InfoLevel(InfoRecog);;
+gap> SetInfoLevel(InfoRecog, 0);
+gap> Size(RecogniseGroup(G)) = SizeSp(4, 5^2) * 24;
+true
+gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,3,11, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,3,11, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,3,7^2, rec(all:=false));
