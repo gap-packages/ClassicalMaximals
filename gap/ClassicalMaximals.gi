@@ -4997,8 +4997,8 @@ function(epsilon, n, q, opts...)
                 fi;
                 return result;
             fi;
-            if (e = 1 and p mod 11 in [2, 6, 7, 8, 10] and p <> 2) then
-                # L2_11
+            if (e = 1 and p mod 11 in [2, 6, 7, 8, 10] and p <> 2 and p <> 7) then
+                # L2_11; for p = 7 it lies in 2.M22
                 LR := ReadAsFunction(Filename(CM_c9lib, "l211d10a.g"))();
                 S := ModularReductionOfIntegralLattice(LR, q, opts);
                 if not special and not general and not normaliser then
