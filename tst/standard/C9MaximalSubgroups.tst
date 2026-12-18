@@ -275,6 +275,8 @@ gap> List(C9SubgroupsOrthogonalGroupGeneric(1, 12, 107, rec(all := false)), Size
 gap> List(C9SubgroupsOrthogonalGroupGeneric(1, 12, 107, rec(novelties := true, all := false)), Size);
 [ 190080 ]
 gap> TestC9SubgroupsOrthogonalGroupGeneric(1, 12, 107, rec(all := false));
+gap> Collected(List(C9SubgroupsOrthogonalGroupGeneric(1, 12, 107), Size));
+[ [ 22464, 8 ], [ 6227020800, 4 ] ]
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,12,7, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,12,41, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,12,3^2, rec(all:=false));
