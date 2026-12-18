@@ -2949,11 +2949,13 @@ function(n, q, opts...)
                 if not normaliser then
                     size := 2 * SizePSL(2, 7);
                     SetSize(S[1], size);
+                    SetSize(S[2], size);
                 fi;
+                # CSp(6, 9) stabilises each class, so the second one comes
+                # from the other constituent, not from conjugation
+                Add(result, S[1]);
                 if all then
-                    Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
-                else
-                    Add(result, S[1]);
+                    Add(result, S[2]);
                 fi;
             fi;
             if (e = 1 and p mod 60 in [19, 29, 31, 41]) then
@@ -3062,7 +3064,10 @@ function(n, q, opts...)
         if q = 9 then
             # 2.A7
             S := ReadAsFunction(Filename(CM_c9lib, "2a7d6f9.g"))();
-            if not normaliser then
+            if normaliser then
+                S := Group(Concatenation(GeneratorsOfGroup(S),
+                                         [Z(q) * IdentityMat(n, GF(q))]));
+            else
                 size := 5040;
                 SetSize(S, size);
             fi;
