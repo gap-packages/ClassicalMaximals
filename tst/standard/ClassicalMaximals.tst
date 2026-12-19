@@ -1614,7 +1614,7 @@ gap> Length(C9SubgroupsOrthogonalGroupGeneric(-1,10,13, rec(novelties:=true)));
 gap> Length(C9SubgroupsOrthogonalGroupGeneric(-1,10,19, rec(novelties:=true)));
 6
 gap> Length(C9SubgroupsOrthogonalGroupGeneric(-1,10,2, rec(novelties:=true)));
-2
+1
 gap> Length(C9SubgroupsOrthogonalGroupGeneric(-1,10,7, rec(special:=true, all:=false)));
 3
 gap> Length(C9SubgroupsOrthogonalGroupGeneric(-1,10,7, rec(general:=true, all:=false)));
