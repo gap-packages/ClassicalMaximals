@@ -234,7 +234,7 @@ gap> NrCheckedMaximals("L", 9, 4);
 gap> NrCheckedMaximals("L", 9, 5);
 15
 gap> NrCheckedMaximals("L", 9, 7);
-32
+29
 gap> NrCheckedMaximals("L", 9, 8);
 14
 gap> NrCheckedMaximals("L", 9, 9);
@@ -242,7 +242,7 @@ gap> NrCheckedMaximals("L", 9, 9);
 gap> NrCheckedMaximals("L", 9, 11);
 15
 gap> NrCheckedMaximals("L", 9, 13);
-26
+23
 gap> NrCheckedMaximals("L", 9, 16);
 21
 gap> NrCheckedMaximals("L", 9, 17);
@@ -495,7 +495,7 @@ gap> NrCheckedMaximals("U", 9, 13);
 gap> NrCheckedMaximals("U", 9, 16);
 13
 gap> NrCheckedMaximals("U", 9, 17);
-44
+35
 gap> NrCheckedMaximals("U", 9, 19);
 14
 gap> NrCheckedMaximals("U", 10, 2);
@@ -547,7 +547,7 @@ gap> NrCheckedMaximals("U", 12, 3);
 gap> NrCheckedMaximals("U", 12, 4);
 21
 gap> NrCheckedMaximals("U", 12, 5);
-51
+45
 gap> NrCheckedMaximals("U", 12, 7);
 31
 gap> NrCheckedMaximals("U", 12, 8);
@@ -1051,7 +1051,7 @@ gap> NrCheckedMaximals("L", 8, 5, rec( all := false ));
 gap> NrCheckedMaximals("L", 9, 5, rec( all := false ));
 11
 gap> NrCheckedMaximals("L", 9, 7, rec( all := false ));
-14
+13
 gap> NrCheckedMaximals("L", 10, 11, rec( all := false ));
 22
 gap> NrCheckedMaximals("L", 11, 7, rec( all := false ));
@@ -1091,7 +1091,7 @@ gap> NrCheckedMaximals("U", 10, 3, rec( all := false ));
 gap> NrCheckedMaximals("U", 11, 5, rec( all := false ));
 15
 gap> NrCheckedMaximals("U", 12, 5, rec( all := false ));
-26
+25
 gap> NrCheckedMaximals("U", 12, 11, rec( all := false ));
 25
 
@@ -1302,9 +1302,9 @@ gap> Length(C9SubgroupsSpecialLinearGroupGeneric(9,5, rec(novelties:=true)));
 gap> Length(C9SubgroupsSpecialLinearGroupGeneric(9,5, rec(general:=true)));
 2
 gap> Length(C9SubgroupsSpecialLinearGroupGeneric(9,37));
-12
+3
 gap> Length(C9SubgroupsSpecialLinearGroupGeneric(9,37, rec(all:=false)));
-2
+1
 gap> Length(C9SubgroupsSpecialLinearGroupGeneric(10,2, rec(novelties:=true)));
 0
 gap> Length(C9SubgroupsSpecialLinearGroupGeneric(10,23, rec(novelties:=true)));
@@ -1402,9 +1402,9 @@ gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(9,2, rec(novelties:=true)));
 gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(9,2, rec(novelties:=true, all:=false)));
 1
 gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(9,107));
-21
+12
 gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(9,107, rec(all:=false)));
-3
+2
 gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(9,2, rec(normaliser:=true)));
 6
 gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(9,2, rec(normaliser:=true, all:=false)));
