@@ -3069,7 +3069,7 @@ function(n, q, opts...)
             if all then
                 Append(result, ConjugatesInGeneralGroup(S, generatorNormSpMinusSp, 2));
             else
-                Add(result, S);  # error in Magma: there always c=2
+                Add(result, S);
             fi;
         fi;
         if p >= 7 then
@@ -3982,7 +3982,7 @@ function(epsilon, n, q, opts...)
                     fi;
                 fi;
             fi;
-            if n1 < n2 then  # error in Magma
+            if n1 < n2 then
                 # number of conjugates according to [KL90] Proposition 4.4.15 (I)
                 G := OrthogonalTensorProductStabilizerInOmega(epsilon, 1, -1, n2, n1, q);
                 if not all then
@@ -4159,7 +4159,6 @@ function(epsilon, n, q, opts...)
 
             m := primeDivs[1] ^ QuoInt(primeDivs[2], t);
 
-            # Magma also returns O^+(m,q) wr S_t for m = 4 and t > 2, contrary to [KL90] Table 3.5.E
             if m >= 6 then
 
                 # number of conjugates according to [KL90] Proposition 4.7.6 (I)
