@@ -573,7 +573,7 @@ function(d, q, s, overgroup...)
     result := CM_ConjugateToGAPSymplecticForm(result, formMatrix, F);
 
     if CM_OvergroupArgument(overgroup) = "normaliser" then
-        # the image of a diagonal similitude of <standardForm> over GF(q ^ s)
+        # the image of a diagonal similarity of <standardForm> over GF(q ^ s)
         # with multiplier in GF(q), which commutes with C
         return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
                                                     [NormSpMinusSp(d, q) ^ result!.baseChangeMatrix]),
@@ -632,7 +632,7 @@ function(d, q, overgroup...)
     result := CM_ConjugateToGAPSymplecticForm(result, formMatrix, F);
 
     if CM_OvergroupArgument(overgroup) = "normaliser" then
-        # the image of a primitive scalar of GF(q ^ 2), a similitude with
+        # the image of a primitive scalar of GF(q ^ 2), a similarity with
         # multiplier its norm, a primitive element of GF(q)
         A := IdentityMat(d, F);
         for j in [0..d / 2 - 1] do

@@ -351,7 +351,7 @@ function (d, p, e, f, overgroup...)
 
     result := CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
     if CM_OvergroupArgument(overgroup) = "normaliser" then
-        # a similitude of Sp(d, q0) with primitive multiplier, and the
+        # a similarity of Sp(d, q0) with primitive multiplier, and the
         # scalars; C above is a scalar multiple of the former
         C := ImmutableMatrix(field, NormSpMinusSp(d, q0)) ^ result!.baseChangeMatrix;
         return MatrixGroupWithSize(field, Concatenation(GeneratorsOfGroup(result),

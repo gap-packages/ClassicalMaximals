@@ -271,7 +271,7 @@ function(d, q, t, overgroup...)
     result := MatrixGroupWithSize(field, gens, size);
     result := CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
     if CM_OvergroupArgument(overgroup) = "normaliser" then
-        # a diagonal similitude with primitive multiplier, which acts on every
+        # a diagonal similarity with primitive multiplier, which acts on every
         # summand and commutes with C and D
         return MatrixGroupWithSize(field,
                                    Concatenation(GeneratorsOfGroup(result),
@@ -329,7 +329,7 @@ function(d, q, overgroup...)
     result := MatrixGroupWithSize(field, gens, size);
     result := CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
     if CM_OvergroupArgument(overgroup) = "normaliser" then
-        # a diagonal similitude with primitive multiplier, which stabilises
+        # a diagonal similarity with primitive multiplier, which stabilises
         # both subspaces
         return MatrixGroupWithSize(field,
                                    Concatenation(GeneratorsOfGroup(result),

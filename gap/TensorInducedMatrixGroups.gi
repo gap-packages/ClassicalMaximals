@@ -278,7 +278,7 @@ function(m, t, q, overgroup...)
     result := MatrixGroupWithSize(field, gens, size);
     result := CM_ConjugateToGAPSymplecticForm(result, formMatrix, field);
     if CM_OvergroupArgument(overgroup) = "normaliser" then
-        # D on one factor is a similitude with primitive multiplier; it
+        # D on one factor is a similarity with primitive multiplier; it
         # normalises the group, which contains D on one factor times D ^ -1 on
         # another
         D := KroneckerProduct(D, IdentityMat(m ^ (t - 1), field));

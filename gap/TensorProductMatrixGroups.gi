@@ -184,7 +184,7 @@ function(epsilon, d1, d2, q, overgroup...)
     result := MatrixGroupWithSize(field, gens, size);
     result := CM_ConjugateToGAPSymplecticForm(result, formMatrix, field);
     if CM_OvergroupArgument(overgroup) = "normaliser" then
-        # a similitude with primitive multiplier on the symplectic factor
+        # a similarity with primitive multiplier on the symplectic factor
         Z := KroneckerProduct(NormSpMinusSp(d1, q), I_d2);
         return MatrixGroupWithSize(field, Concatenation(GeneratorsOfGroup(result),
                                                         [Z ^ result!.baseChangeMatrix]),
