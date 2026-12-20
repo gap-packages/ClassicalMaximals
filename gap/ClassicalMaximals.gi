@@ -432,6 +432,8 @@ function(n, q, opts...)
     special := IsBound(opts.special) and opts.special;  # default to false
     general := IsBound(opts.general) and opts.general;  # default to false
     normaliser := IsBound(opts.normaliser) and opts.normaliser;  # default to false
+    # the normaliser of SL(n, q) in GL(n, q) is GL(n, q)
+    if normaliser then general := true; fi;
 
     result := [];
     factorisation := PrimePowersInt(q);
