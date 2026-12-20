@@ -432,6 +432,8 @@ function(n, q, opts...)
     special := IsBound(opts.special) and opts.special;  # default to false
     general := IsBound(opts.general) and opts.general;  # default to false
     normaliser := IsBound(opts.normaliser) and opts.normaliser;  # default to false
+    # the normaliser of SL(n, q) in GL(n, q) is GL(n, q)
+    if normaliser then general := true; fi;
 
     result := [];
     factorisation := PrimePowersInt(q);
@@ -2949,11 +2951,13 @@ function(n, q, opts...)
                 if not normaliser then
                     size := 2 * SizePSL(2, 7);
                     SetSize(S[1], size);
+                    SetSize(S[2], size);
                 fi;
+                # CSp(6, 9) stabilises each class, so the second one comes
+                # from the other constituent, not from conjugation
+                Add(result, S[1]);
                 if all then
-                    Append(result, ConjugatesInGeneralGroup(S[1], generatorNormSpMinusSp, 2));
-                else
-                    Add(result, S[1]);
+                    Add(result, S[2]);
                 fi;
             fi;
             if (e = 1 and p mod 60 in [19, 29, 31, 41]) then
@@ -3062,7 +3066,10 @@ function(n, q, opts...)
         if q = 9 then
             # 2.A7
             S := ReadAsFunction(Filename(CM_c9lib, "2a7d6f9.g"))();
-            if not normaliser then
+            if normaliser then
+                S := Group(Concatenation(GeneratorsOfGroup(S),
+                                         [Z(q) * IdentityMat(n, GF(q))]));
+            else
                 size := 5040;
                 SetSize(S, size);
             fi;
@@ -3399,6 +3406,14 @@ function(n, q, opts...)
             if not normaliser then
                 size := 2 * SizePSL(2, q);
                 SetSize(S, size);
+            fi;
+            Add(result, S);
+        fi;
+        if p = 5 and e > 1 then
+            # 2.S4q; for q = 5 this is Sp4_5 above
+            S := AlmostSimpleDefiningCharacteristic_sp4qdim12(q, opts);
+            if not normaliser then
+                SetSize(S, SizeSp(4, q));
             fi;
             Add(result, S);
         fi;
@@ -4225,7 +4240,7 @@ BindGlobal("C9SubgroupsOrthogonalGroupGeneric",
 function(epsilon, n, q, opts...)
     local all, novelties, special, general, normaliser,
           result, factorisation, p, e, generatorSOMinusOmega, generatorGOMinusSO,
-          generatorNormGOMinusGO, LR, S, size, elementsToConjugate;
+          generatorNormGOMinusGO, LR, S, size, elementsToConjugate, l33InOmega;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
@@ -4999,8 +5014,8 @@ function(epsilon, n, q, opts...)
                 fi;
                 return result;
             fi;
-            if (e = 1 and p mod 11 in [2, 6, 7, 8, 10] and p <> 2) then
-                # L2_11
+            if (e = 1 and p mod 11 in [2, 6, 7, 8, 10] and p <> 2 and p <> 7) then
+                # L2_11; for p = 7 it lies in 2.M22
                 LR := ReadAsFunction(Filename(CM_c9lib, "l211d10a.g"))();
                 S := ModularReductionOfIntegralLattice(LR, q, opts);
                 if not special and not general and not normaliser then
@@ -5137,8 +5152,16 @@ function(epsilon, n, q, opts...)
         fi;
     elif n = 12 then
         if epsilon = 1 then
+            # L3(3).2 lies in Omega+(12, p), and is then maximal, if and only
+            # if p = 1, 11 mod 12 and x^4 - 10x^2 + 13 splits over GF(p);
+            # otherwise L3(3) gives a novelty
+            l33InOmega := e = 1 and p mod 12 in [1, 11] and
+                          p mod 13 in [1, 3, 4, 9, 10, 12] and
+                          Length(RootsOfUPol(GF(p), UnivariatePolynomial(GF(p),
+                              [13, 0, -10, 0, 1] * One(GF(p))))) = 4;
             if novelties then
-                if (e = 1 and p mod 13 in [1, 3, 4, 9, 10, 12] and p <> 3) then
+                if (e = 1 and p mod 13 in [1, 3, 4, 9, 10, 12] and p <> 3 and
+                    not l33InOmega) then
                     # L33
                     LR := ReadAsFunction(Filename(CM_c9lib, "l33d12.g"))();
                     S := ModularReductionOfIntegralLattice(LR, q, opts);
@@ -5217,6 +5240,23 @@ function(epsilon, n, q, opts...)
                 Append(result, ConjugatesBySubsetsOfGenerators(S[1], elementsToConjugate));
                 Append(result, ConjugatesBySubsetsOfGenerators(S[2], elementsToConjugate));
                 Append(result, ConjugatesBySubsetsOfGenerators(S[3], elementsToConjugate));
+            fi;
+            if l33InOmega then
+                # L33.2
+                LR := ReadAsFunction(Filename(CM_c9lib, "l33d12.g"))();
+                S := ModularReductionOfIntegralLattice(LR, q, opts);
+                if not special and not general and not normaliser then
+                    size := 2 * SizePSL(3, 3) * 2;
+                    SetSize(S[1], size);
+                fi;
+                if all then
+                    elementsToConjugate := [generatorSOMinusOmega,
+                                            generatorGOMinusSO,
+                                            generatorNormGOMinusGO];
+                else
+                    elementsToConjugate := [];
+                fi;
+                Append(result, ConjugatesBySubsetsOfGenerators(S[1], elementsToConjugate));
             fi;
             if (e = 1 and p mod 13 in [1, 3, 4, 9, 10, 12]) then
                 # A13

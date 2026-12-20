@@ -122,6 +122,10 @@ gap> TestC9SubgroupsSpecialLinearGroupGeneric(12,13^2, rec(novelties:=true, all:
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(12,13, rec(all:=false));
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(12,31, rec(all:=false));
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(12,49, rec(all:=false));
+
+# for type L, normaliser means general: the normaliser in GL
+gap> List(C9SubgroupsSpecialLinearGroupGeneric(3, 11, rec(normaliser := true)), Size);
+[ 1680 ]
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(3,5, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(3,13, rec(all:=false));
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(3,29, rec(all:=false));
@@ -192,6 +196,18 @@ gap> TestC9SubgroupsSymplecticGroupGeneric(8,5, rec(novelties:=true, all:=false)
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,5, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,11, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(8,2, rec(all:=false));
+
+# with normaliser: L2(q^3).3 < Sp(8, q) preserves the symplectic form up to
+# scalars
+gap> oldRecogInfoLevel := InfoLevel(InfoRecog);;
+gap> SetInfoLevel(InfoRecog, 0);
+gap> G := Last(C9SubgroupsSymplecticGroupGeneric(8, 5, rec(normaliser := true)));;
+gap> M := StandardForm("S", 8, 5);;
+gap> ForAll(GeneratorsOfGroup(G), g -> g * M * TransposedMat(g) in List(GF(5), x -> x * M));
+true
+gap> Size(RecogniseGroup(G)) = SizeSL(2, 5 ^ 3) * 3 * 4;
+true
+gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
 gap> TestC9SubgroupsSymplecticGroupGeneric(10,7, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(10,7, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(10,5^2, rec(all:=false));
@@ -221,6 +237,34 @@ gap> List(C9SubgroupsSymplecticGroupGeneric(12, 2^2), Size);
 [ 4680000 ]
 gap> C9SubgroupsSymplecticGroupGeneric(12, 2^3);
 [  ]
+
+# 2.S4(q) < Sp(12, q) for p = 5, cf. Table 8.81 in [BHR13]
+gap> List(C9SubgroupsSymplecticGroupGeneric(12, 5^2), Size);
+[ 95214600000000 ]
+gap> TestC9SubgroupsSymplecticGroupGeneric(12, 5^2);
+gap> G := C9SubgroupsSymplecticGroupGeneric(12, 5^2, rec(normaliser := true))[1];;
+gap> oldRecogInfoLevel := InfoLevel(InfoRecog);;
+gap> SetInfoLevel(InfoRecog, 0);
+gap> Size(RecogniseGroup(G)) = SizeSp(4, 5^2) * 24;
+true
+gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
+
+# with normaliser: 2.A7 < Sp(6, 9) together with the scalars; CSp(6, 9)
+# fuses two classes, so the order is 5040 * 8 / 2
+gap> oldRecogInfoLevel := InfoLevel(InfoRecog);;
+gap> SetInfoLevel(InfoRecog, 0);
+gap> G := Last(C9SubgroupsSymplecticGroupGeneric(6, 9, rec(normaliser := true)));;
+gap> Size(RecogniseGroup(G)) = 5040 * 8 / 2;
+true
+gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
+
+# Two classes of the novelty 2.L2(7) < Sp(6, 9), each stabilised by delta
+# (Table 8.29 of [BHR13]), so their modules are not isomorphic
+gap> TestC9SubgroupsSymplecticGroupGeneric(6,9, rec(novelties:=true));
+gap> L := C9SubgroupsSymplecticGroupGeneric(6, 9, rec(novelties := true));;
+gap> MTX.IsomorphismModules(GModuleByMats([L[1].1, L[1].2], GF(9)),
+>                           GModuleByMats([L[2].1, L[2].2], GF(9)));
+fail
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,3,11, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,3,11, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,3,7^2, rec(all:=false));
@@ -272,6 +316,10 @@ gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,13, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,19, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,2, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,7, rec(all:=false));
+
+# L2(11) < 2.M22 < Omega-(10, 7)
+gap> List(C9SubgroupsOrthogonalGroupGeneric(-1, 10, 7, rec(all := false)), Size);
+[ 39916800, 887040, 276595200 ]
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,11,5, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,11,7, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(0,11,13, rec(all:=false));
@@ -280,6 +328,16 @@ gap> TestC9SubgroupsOrthogonalGroupGeneric(1,12,23, rec(novelties:=true, all:=fa
 gap> TestC9SubgroupsOrthogonalGroupGeneric(1,12,13, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(1,12,19, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(1,12,29, rec(all:=false));
+
+# L3(3).2 < Omega+(12, p) if p = 1, 11 mod 12 and x^4 - 10x^2 + 13 splits
+# mod p, e.g. p = 107; otherwise L3(3) gives a novelty
+gap> List(C9SubgroupsOrthogonalGroupGeneric(1, 12, 107, rec(all := false)), Size);
+[ 22464, 6227020800 ]
+gap> List(C9SubgroupsOrthogonalGroupGeneric(1, 12, 107, rec(novelties := true, all := false)), Size);
+[ 190080 ]
+gap> TestC9SubgroupsOrthogonalGroupGeneric(1, 12, 107, rec(all := false));
+gap> Collected(List(C9SubgroupsOrthogonalGroupGeneric(1, 12, 107), Size));
+[ [ 22464, 8 ], [ 6227020800, 4 ] ]
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,12,7, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,12,41, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,12,3^2, rec(all:=false));

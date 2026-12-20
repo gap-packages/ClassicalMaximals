@@ -921,7 +921,7 @@ gap> NrCheckedMaximals("O-", 10, 4);
 gap> NrCheckedMaximals("O-", 10, 5);
 16
 gap> NrCheckedMaximals("O-", 10, 7);
-38
+34
 gap> NrCheckedMaximals("O-", 10, 8);
 12
 gap> NrCheckedMaximals("O-", 10, 9);
@@ -1149,7 +1149,7 @@ gap> NrCheckedMaximals("O", 9, 13, rec( all := false ));
 gap> NrCheckedMaximals("O+", 10, 3, rec( all := false ));
 12
 gap> NrCheckedMaximals("O-", 10, 7, rec( all := false ));
-19
+18
 gap> NrCheckedMaximals("O-", 10, 13, rec( all := false ));
 16
 gap> NrCheckedMaximals("O", 11, 5, rec( all := false ));
@@ -1616,11 +1616,11 @@ gap> Length(C9SubgroupsOrthogonalGroupGeneric(-1,10,19, rec(novelties:=true)));
 gap> Length(C9SubgroupsOrthogonalGroupGeneric(-1,10,2, rec(novelties:=true)));
 2
 gap> Length(C9SubgroupsOrthogonalGroupGeneric(-1,10,7, rec(special:=true, all:=false)));
-4
+3
 gap> Length(C9SubgroupsOrthogonalGroupGeneric(-1,10,7, rec(general:=true, all:=false)));
-4
+3
 gap> Length(C9SubgroupsOrthogonalGroupGeneric(-1,10,7, rec(normaliser:=true, all:=false)));
-4
+3
 gap> Length(C9SubgroupsOrthogonalGroupGeneric(1,12,17, rec(novelties:=true)));
 8
 gap> Length(C9SubgroupsOrthogonalGroupGeneric(1,12,17, rec(novelties:=true, all:=false)));

@@ -206,10 +206,12 @@ function(q, opts...)
     H := GroupByGenerators(Concatenation(MTX.Generators(T), [u]));
     G := CM_OverSmallerField(GModuleByMats(GeneratorsOfGroup(H), GF(q^3)), H);
     Assert(0, Size(FieldOfMatrixGroup(G)) = q);
-    G := ConjugateToStandardFormAutoType(G, GF(q));
     if normaliser then
-        return G;
+        # G preserves the form of SL(2, q^3) only up to scalars
+        return G ^ ConjugateToStandardForm(GroupByGenerators([G.1, G.2]), "S",
+                                           GF(q))!.baseChangeMatrix;
     fi;
+    G := ConjugateToStandardFormAutoType(G, GF(q));
     return ConjugateToStandardFormAutoType(GroupByGenerators([G.1, G.2, G.4]), GF(q));
 end);
 
@@ -695,6 +697,33 @@ function(q, opts...)
         G := GroupByGenerators([G.1, G.2, (-1)*One(GF(q)) * IdentityMat(10, GF(q))]);
     fi;
     return ConjugateToStandardFormAutoType(G, GF(q));
+end);
+
+# Construction of 2.S4(q) < Sp(12, q), p = 5
+# Cf. Table 8.81 in [BHR13]
+InstallGlobalFunction("AlmostSimpleDefiningCharacteristic_sp4qdim12",
+function(q, opts...)
+    local normaliser, G, M, T, M12, DA, tmat;
+
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    normaliser := IsBound(opts.normaliser) and opts.normaliser;  # default to false
+
+    Assert(0, q mod 5 = 0);
+    G := GroupByGenerators(Concatenation(GeneratorsOfGroup(Sp(4, q)),
+                                         [NormSpMinusSp(4, q)]));
+    M := GModuleByMats(GeneratorsOfGroup(G), GF(q));
+    T := TensorProductGModule(WedgeGModule(M), M);
+    M12 := First(List(MTX.CollectedFactors(T), c -> c[1]),
+                 c -> MTX.Dimension(c) = 12);
+    G := Group(MTX.Generators(M12));
+    # G.1 and G.2 generate the image of Sp(4, q), G.3 is a similarity
+    DA := Group([G.1, G.2]);
+    if normaliser then
+        tmat := ConjugateToStandardForm(DA, "S", GF(q))!.baseChangeMatrix;
+        return GroupByGenerators(Concatenation(GeneratorsOfGroup(G^tmat),
+                                               [Z(q) * IdentityMat(12, GF(q))]));
+    fi;
+    return ConjugateToStandardForm(DA, "S", GF(q));
 end);
 
 # Construction of Spin_8^-(q) - by John Bray
