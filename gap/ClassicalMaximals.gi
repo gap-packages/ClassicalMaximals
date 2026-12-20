@@ -5558,7 +5558,7 @@ function(epsilon, n, q, opts)
             else
                 Add(result, G);
             fi;
-            # Magma's KlLine22 also for q = 2
+            # a novelty only for q >= 3, Table 8.50 of [BHR13]
             if q >= 3 then
                 Add(result, OmegaPlus8StabilizerOfPlusLineAndPlanes(q, overgroup));
             fi;
@@ -5578,7 +5578,7 @@ function(epsilon, n, q, opts)
         fi;
         if n = 3 and e = 1 and p mod 5 in [1, 4] and p mod 8 in [3, 5] then
             # A_4 < A_5, but S_4 is maximal in PGL(2, p), cf. Table 8.7 of
-            # [BHR13]; Magma does not require q = p
+            # [BHR13]
             Add(result, OmegaNonDegenerateImprimitives(0, 3, q, 0, 3, overgroup));
         fi;
         if n = 8 and epsilon = 1 then
