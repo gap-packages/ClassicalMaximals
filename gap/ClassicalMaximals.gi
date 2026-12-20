@@ -3297,7 +3297,9 @@ function(n, q, opts...)
         fi;
         if (e = 1 and p mod 7 in [1, 6] and p <> 13) or
            (e = 3 and p mod 7 in [2, 3, 4, 5] and p <> 2) then
-            # 2.L2_13.2 (q mod 28 in [1, 27]), 2.L2_13 otherwise
+            # 2.L2_13.2 if q mod 28 in [1, 27], otherwise 2.L2_13. For q = p ^ 3
+            # both occur, but Table 8.81 of [BHR13] lists only 2.L2_13 with c = 3;
+            # for q mod 28 in [1, 27] it should be 2.L2_13.2 with c = 6.
             LR := ReadAsFunction(Filename(CM_c9lib, "sl213d12.g"))();
             S := ModularReductionOfIntegralLattice(LR, q, opts);
             if not normaliser then
