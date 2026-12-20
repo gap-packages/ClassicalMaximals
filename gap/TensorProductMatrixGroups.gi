@@ -421,11 +421,11 @@ function(epsilon, epsilon_1, epsilon_2, d1, d2, q, overgroup...)
         return result;
     fi;
 
-    # The stabilizer in CO consists of the g_1 \otimes g_2 for similitudes
+    # The stabilizer in CO consists of the g_1 \otimes g_2 for similarities
     # g_i, as the factors are not isometric. For d1 and d2 even, those in GO
     # have determinant 1, and form GO(epsilon_1, d1, q) \otimes
     # GO(epsilon_2, d2, q).<D>; otherwise one factor is odd-dimensional and
-    # its similitudes are scalars times isometries.
+    # its similarities are scalars times isometries.
     I_d1 := IdentityMat(d1, field);
     I_d2 := IdentityMat(d2, field);
     if IsEvenInt(d1) and IsEvenInt(d2) then
@@ -449,7 +449,7 @@ function(epsilon, epsilon_1, epsilon_2, d1, d2, q, overgroup...)
             index := index * (q - 1) / 2;
         else
             if IsOddInt(d2) then
-                E_1 := CM_DiagonalFormSimilitude(d1, q, squareDiscriminant_1);
+                E_1 := CM_DiagonalFormSimilarity(d1, q, squareDiscriminant_1);
             fi;
             # multiplier zeta
             Add(extra, KroneckerProduct(E_1, I_d2));
@@ -517,8 +517,8 @@ function(d1, d2, q, overgroup...)
     fi;
 
     # The stabilizer in CO consists of the g_1 \otimes g_2 for symplectic
-    # similitudes g_i; those in GO form Sp(d1, q) \otimes Sp(d2, q).<A \otimes
-    # B> and lie in SO. A and B are similitudes of multiplier zeta and
+    # similarities g_i; those in GO form Sp(d1, q) \otimes Sp(d2, q).<A \otimes
+    # B> and lie in SO. A and B are similarities of multiplier zeta and
     # zeta ^ -1.
     zeta := PrimitiveRoot(field);
     A := IdentityMat(d1, field);

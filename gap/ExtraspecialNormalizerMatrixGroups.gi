@@ -774,7 +774,7 @@ end);
 
 # With <overgroup> "special", "general" or "normaliser" (see
 # CM_OvergroupArgument), return its normaliser in SO, GO or CO instead; it
-# lies in Omega except for the similitudes.
+# lies in Omega except for the similarities.
 # Construction as in Proposition 9.1 of [HR10]
 BindGlobal("ExtraspecialNormalizerInOmega",
 function(m, q, overgroup...)

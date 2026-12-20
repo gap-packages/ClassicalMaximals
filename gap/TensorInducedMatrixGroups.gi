@@ -364,7 +364,7 @@ function(m, t, q, overgroup...)
     fi;
 
     # The stabilizer in GO is Sp(m, q) \otimes ... \otimes Sp(m, q), with the
-    # products of symplectic similitudes of multiplier 1, extended by
+    # products of symplectic similarities of multiplier 1, extended by
     # Sym(t). It lies in SO, except for the transpositions when t = 2 and
     # m mod 4 = 2.
     D := NormSpMinusSp(m, q);
@@ -623,7 +623,7 @@ function(epsilon, m, t, q, overgroup...)
     fi;
 
     # The stabilizer in GO is GO(epsilon, m, q) TWr Sym(t), with the products
-    # of similitudes of multiplier 1. It lies in SO, except for the
+    # of similarities of multiplier 1. It lies in SO, except for the
     # transpositions when t = 2 and m mod 4 = 2.
     IdentityRest := IdentityMat(m ^ (t - 2), field);
     extra := [KroneckerProduct(KroneckerProduct(orthogonalGens.G, I), IdentityRest),

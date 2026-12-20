@@ -745,7 +745,7 @@ function(epsilon, d, q, k, overgroup...)
     fi;
 
     # The stabilizer in the overgroup is a p-group extended by GL(k, q) x
-    # X(d - 2k, q), and by similitudes, which scale the totally singular
+    # X(d - 2k, q), and by similarities, which scale the totally singular
     # k-space and the middle nondegenerate (d - 2k)-space.
     zeta := PrimitiveRoot(field);
     BlockDiagonal := function(A, M, B)
@@ -974,7 +974,7 @@ function(epsilon, d, q, epsilon_0, k, overgroup...)
     fi;
 
     # The stabilizer in GO is GO(epsilon_1, k, q) x GO(epsilon_2, d - k, q);
-    # a similitude needs one of the same multiplier on both summands.
+    # a similarity needs one of the same multiplier on both summands.
     BlockDiagonal := function(A, B)
         local x;
         x := IdentityMat(d, field);
@@ -1137,7 +1137,7 @@ function(epsilon, d, q, overgroup...)
         return result;
     fi;
 
-    # the reflection in w is not in Omega; a similitude fixing <w> is a
+    # the reflection in w is not in Omega; a similarity fixing <w> is a
     # scalar times an isometry, since its multiplier is a square
     extra := [ReflectionMatrix(d, q, Q, "Q", w)];
     index := 2;
@@ -1298,7 +1298,7 @@ end);
 # Magma's KlLine22.
 BindGlobal("OmegaPlus8StabilizerOfPlusLineAndPlanes",
 function(q, overgroup...)
-    local field, zeta, Q, orthogonalGens, isometries, A, x, similitude;
+    local field, zeta, Q, orthogonalGens, isometries, A, x, similarity;
 
     field := GF(q);
     zeta := PrimitiveRoot(field);
@@ -1316,14 +1316,14 @@ function(q, overgroup...)
     od;
     Add(isometries, DirectSumMat([IdentityMat(2, field), AntidiagonalMat(6, field)]));
 
-    similitude := fail;
+    similarity := fail;
     if IsOddInt(q) then
-        similitude := DirectSumMat([orthogonalGens.D,
+        similarity := DirectSumMat([orthogonalGens.D,
                                       DiagonalMat(Concatenation(ListWithIdenticalEntries(3, zeta),
                                                                 ListWithIdenticalEntries(3, zeta ^ 0)))]);
     fi;
 
     return CM_OrthogonalSubgroupOfIsometries(1, 8, q, Q, isometries,
-                                              SizeGO(1, 2, q) * SizeGL(3, q) * 2, similitude,
+                                              SizeGO(1, 2, q) * SizeGL(3, q) * 2, similarity,
                                               CM_OvergroupArgument(overgroup));
 end);

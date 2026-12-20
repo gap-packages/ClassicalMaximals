@@ -404,9 +404,9 @@ function (epsilon, d, p, e, f, epsilon_0, overgroup...)
 
     # The elements of CO(epsilon_0, d, q0) Z(GL(d, q)) lying in the
     # overgroup, beyond Omega(epsilon_0, d, q0): over GF(q0), SO \ Omega,
-    # GO \ SO and the similitudes keep their kind for r odd; for r = 2 every
+    # GO \ SO and the similarities keep their kind for r odd; for r = 2 every
     # element of GF(q0) is a square in GF(q), so SO(epsilon_0, d, q0) lies in
-    # Omega(epsilon, d, q), and a similitude of multiplier mu times a square
+    # Omega(epsilon, d, q), and a similarity of multiplier mu times a square
     # root of mu ^ -1 is an isometry.
     extra := [];
     index := 1;
@@ -447,7 +447,7 @@ function (epsilon, d, p, e, f, epsilon_0, overgroup...)
         # r = 2, d even and epsilon = 1 from here on; SO(epsilon_0, d, q0)
         # has index 2 in its normaliser in SO
         result := ConjugateToStandardForm(SO(epsilon_0, d, q0), "O+", field);
-        # a similitude of multiplier zeta ^ (q0 + 1), a primitive element of
+        # a similarity of multiplier zeta ^ (q0 + 1), a primitive element of
         # GF(q0), of the form of SO(epsilon_0, d, q0)
         F := InvariantBilinearForm(SO(epsilon_0, d, q0)).matrix;
         A := NormGOMinusGO(epsilon_0, d, q0)

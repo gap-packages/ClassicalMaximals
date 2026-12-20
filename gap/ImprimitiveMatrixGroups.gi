@@ -315,10 +315,10 @@ function(d, q)
     return CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
 end);
 
-# Return a similitude of multiplier zeta := PrimitiveRoot(GF(q)), q odd, of
+# Return a similarity of multiplier zeta := PrimitiveRoot(GF(q)), q odd, of
 # the form diag(zeta, 1, ..., 1) of even dimension m, or of the identity form
 # if <squareDiscriminant> is true.
-BindGlobal("CM_DiagonalFormSimilitude",
+BindGlobal("CM_DiagonalFormSimilarity",
 function(m, q, squareDiscriminant)
     local field, zeta, ab, E;
 
@@ -509,7 +509,7 @@ function(epsilon, d, q, epsilon_0, t, overgroup...)
         return result;
     fi;
 
-    # The stabilizer in GO is GO(epsilon_0, m, q) wr Sym(t); a similitude needs
+    # The stabilizer in GO is GO(epsilon_0, m, q) wr Sym(t); a similarity needs
     # one of the same multiplier on each summand.
     BlockDiagonal := function(A)
         local x;
@@ -543,7 +543,7 @@ function(epsilon, d, q, epsilon_0, t, overgroup...)
         index := index * (q - 1) / Gcd(2, q - 1);
         if IsOddInt(q) and IsEvenInt(m) then
             Add(extra, KroneckerProduct(IdentityMat(t, field),
-                                        CM_DiagonalFormSimilitude(m, q, squareDiscriminant)));
+                                        CM_DiagonalFormSimilarity(m, q, squareDiscriminant)));
             index := 2 * index;
         fi;
     fi;
@@ -688,7 +688,7 @@ function(epsilon, d, q, overgroup...)
     fi;
 
     # The stabilizer in GO is GO(0, m, q) ^ 2, as the summands are not
-    # isometric; but similitudes of non-square multiplier swap them.
+    # isometric; but similarities of non-square multiplier swap them.
     extra := [];
     A := IdentityMat(d, field);
     A{[1..m]}{[1..m]} := orthogonalGens_1.S;
@@ -704,7 +704,7 @@ function(epsilon, d, q, overgroup...)
         # The summands have the forms I and diag(zeta, 1, ..., 1); X maps
         # each to the other, with multiplier zeta.
         zeta := PrimitiveRoot(field);
-        E := CM_DiagonalFormSimilitude(m - 1, q, true);
+        E := CM_DiagonalFormSimilarity(m - 1, q, true);
         X := NullMat(d, d, field);
         X[1, m + 1] := One(field);
         X{[2..m]}{[m + 2..d]} := E;

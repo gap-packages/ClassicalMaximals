@@ -165,7 +165,7 @@ end);
 # change, with order |G| * <index>. For the normaliser of G in the overgroup
 # <overgroup> (see CM_OvergroupArgument), <extra> are the normalising elements
 # that G lacks. The result keeps the forms of G, except for "normaliser",
-# whose similitudes preserve them only up to scalars.
+# whose similarities preserve them only up to scalars.
 BindGlobal("CM_OrthogonalOvergroup",
 function(G, extra, index, overgroup)
     local field, B, result;
@@ -224,10 +224,10 @@ end);
 # form <Q> of sign <epsilon> on GF(q) ^ d, of order <size>. Return the
 # intersection of Y with Omega, or with the overgroup <overgroup> (see
 # CM_OvergroupArgument), conjugated to GAP's standard form. For
-# "normaliser", add the scalars and <similitude>, which normalises Y and has
+# "normaliser", add the scalars and <similarity>, which normalises Y and has
 # a non-square multiplier, or fail if there is no such element.
 BindGlobal("CM_OrthogonalSubgroupOfIsometries",
-function(epsilon, d, q, Q, isometries, size, similitude, overgroup)
+function(epsilon, d, q, Q, isometries, size, similarity, overgroup)
     local field, F, f, gens, result;
 
     field := GF(q);
@@ -247,10 +247,10 @@ function(epsilon, d, q, Q, isometries, size, similitude, overgroup)
 
     if overgroup = "normaliser" then
         Add(gens, PrimitiveRoot(field) * IdentityMat(d, field));
-        if similitude = fail then
+        if similarity = fail then
             size := size * (q - 1) / Gcd(2, q - 1);
         else
-            Add(gens, similitude);
+            Add(gens, similarity);
             size := size * (q - 1);
         fi;
     fi;

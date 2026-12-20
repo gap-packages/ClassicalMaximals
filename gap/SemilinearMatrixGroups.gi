@@ -670,7 +670,7 @@ end);
 
 # With <overgroup> "special", "general" or "normaliser" (see
 # CM_OvergroupArgument), return its normaliser in SO, GO or CO instead,
-# X(epsilon, d / s, q ^ s).s for X = SO, GO, or the similitudes with
+# X(epsilon, d / s, q ^ s).s for X = SO, GO, or the similarities with
 # multiplier in GF(q).
 # Construction as in Lemma 6.3 of [HR10]
 BindGlobal("GammaLMeetOmega",
@@ -790,7 +790,7 @@ end);
 
 # With <overgroup> "special", "general" or "normaliser" (see
 # CM_OvergroupArgument), return its normaliser in SO, GO or CO instead,
-# GU(d / 2, q).2, or with the similitudes Z(GL(d / 2, q ^ 2)).
+# GU(d / 2, q).2, or with the similarities Z(GL(d / 2, q ^ 2)).
 # Construction as in Lemma 6.5 of [HR10]
 BindGlobal("UnitarySemilinearOmega",
 function(d, q, overgroup...)
@@ -886,7 +886,7 @@ end);
 
 # With <overgroup> "special", "general" or "normaliser" (see
 # CM_OvergroupArgument), return its normaliser in SO, GO or CO instead,
-# GO(epsilon1, d / 2, q ^ 2).2, or with the similitudes of multiplier in
+# GO(epsilon1, d / 2, q ^ 2).2, or with the similarities of multiplier in
 # GF(q).
 # Construction as in Lemma 6.4 of [HR10]
 BindGlobal("OrthogonalSemilinearOmega",
@@ -1076,7 +1076,7 @@ end);
 # Magma's KlLine26
 BindGlobal("OmegaPlus8StabilizerOfMinusLineAndGU3",
 function(q, overgroup...)
-    local field, gammaL1, xi, Q, orthogonalGens, isometries, similitude, mu;
+    local field, gammaL1, xi, Q, orthogonalGens, isometries, similarity, mu;
 
     field := GF(q);
     gammaL1 := MatricesInducingGaloisGroupOfGFQToSOverGFQ(2, q);
@@ -1096,15 +1096,15 @@ function(q, overgroup...)
                                   MatrixByBlockMatrix(BlockMatrix(List([1..3], i -> [i, i, gammaL1.B]), 3, 3))]));
 
     # a primitive scalar of GF(q ^ 2), of multiplier its norm mu
-    similitude := fail;
+    similarity := fail;
     if IsOddInt(q) then
         mu := Determinant(gammaL1.A);
-        similitude := DirectSumMat([orthogonalGens.D ^ LogFFE(mu, PrimitiveRoot(field)),
+        similarity := DirectSumMat([orthogonalGens.D ^ LogFFE(mu, PrimitiveRoot(field)),
                                     KroneckerProduct(IdentityMat(3, field), gammaL1.A)]);
     fi;
 
     return CM_OrthogonalSubgroupOfIsometries(1, 8, q, Q, isometries,
-                                              SizeGO(-1, 2, q) * SizeGU(3, q) * 2, similitude,
+                                              SizeGO(-1, 2, q) * SizeGU(3, q) * 2, similarity,
                                               CM_OvergroupArgument(overgroup));
 end);
 
@@ -1117,7 +1117,7 @@ end);
 # Magma's KlLine61
 BindGlobal("OmegaPlus8ImprimitiveSemilinear",
 function(q, overgroup...)
-    local field, B, Q, F, isometries, similitude, s, Multiplier;
+    local field, B, Q, F, isometries, similarity, s, Multiplier;
 
     field := GF(q);
     # GO-(2, q ^ 2).2 < GO-(4, q)
@@ -1126,15 +1126,15 @@ function(q, overgroup...)
     isometries := List(GeneratorsOfGroup(B), b -> DirectSumMat([b, IdentityMat(4, field)]));
     Add(isometries, KroneckerProduct(PermutationMat((1, 2), 2, field), IdentityMat(4, field)));
 
-    similitude := fail;
+    similarity := fail;
     if IsOddInt(q) then
         F := InvariantBilinearForm(B).matrix;
         Multiplier := g -> (g * F * TransposedMat(g))[1, 4] / F[1, 4];
         s := First(GeneratorsOfGroup(OrthogonalSemilinearOmega(-1, -1, 4, q, "normaliser")),
                    g -> IsOddInt(LogFFE(Multiplier(g), PrimitiveRoot(field))));
-        similitude := DirectSumMat([s, s]);
+        similarity := DirectSumMat([s, s]);
     fi;
 
-    return CM_OrthogonalSubgroupOfIsometries(1, 8, q, Q, isometries, Size(B) ^ 2 * 2, similitude,
+    return CM_OrthogonalSubgroupOfIsometries(1, 8, q, Q, isometries, Size(B) ^ 2 * 2, similarity,
                                               CM_OvergroupArgument(overgroup));
 end);
