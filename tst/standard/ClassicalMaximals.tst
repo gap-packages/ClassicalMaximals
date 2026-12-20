@@ -59,6 +59,18 @@ gap> List(ClassicalMaximalsGeneric("L", 4, 11, rec(classes := [9], novelties := 
 [ 336, 336 ]
 gap> List(ClassicalMaximalsGeneric("L", 4, 7, rec(novelties := true)), Size);  # as Magma
 [ 203297472, 33784128 ]
+gap> List(ClassicalMaximalsGeneric("L", 4, 3, rec(novelties := true)), Size);  # as Magma
+[ 23328, 11232, 2304 ]
+gap> List(ClassicalMaximalsGeneric("L", 4, 5, rec(novelties := true)), Size);  # as Magma
+[ 6000000, 1488000, 1536 ]
+gap> List(ClassicalMaximalsGeneric("L", 2, 11, rec(novelties := true)), Size);  # as Magma
+[ 20, 24 ]
+gap> NrCheckedOvergroupMaximals("L", 4, 3, rec(novelties := true, general := true), true);
+3
+gap> NrCheckedOvergroupMaximals("L", 4, 5, rec(novelties := true, general := true), true);
+3
+gap> NrCheckedOvergroupMaximals("L", 2, 11, rec(novelties := true, general := true), true);
+2
 gap> List(ClassicalMaximalsGeneric("L", 2, 7, rec(novelties := true)), Size);  # D12, D16 < PGL(2, 7)
 [ 12, 16 ]
 gap> List(ClassicalMaximalsGeneric("L", 3, 4, rec(novelties := true)), Size);

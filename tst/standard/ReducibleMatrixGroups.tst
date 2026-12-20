@@ -28,6 +28,10 @@ gap> TestSLNovelty(SLStabilizerOfIncidentSubspaces, 3, 4, 1);
 gap> TestSLNovelty(SLStabilizerOfIncidentSubspaces, 5, 3, 2);
 gap> TestSLNovelty(SLStabilizerOfComplementarySubspaces, 4, 7, 1);
 gap> TestSLNovelty(SLStabilizerOfComplementarySubspaces, 5, 2, 2);
+gap> SLStabilizerOfIncidentSubspaces(4, 3, 2);
+Error, <k> must be less than <n> / 2
+gap> SLStabilizerOfComplementarySubspaces(4, 3, 2);
+Error, <k> must be less than <n> / 2
 
 #
 gap> TestSUStabilizerOfIsotropicSubspace := function(n, q, k)
