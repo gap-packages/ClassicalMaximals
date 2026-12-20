@@ -4238,7 +4238,7 @@ BindGlobal("C9SubgroupsOrthogonalGroupGeneric",
 function(epsilon, n, q, opts...)
     local all, novelties, special, general, normaliser,
           result, factorisation, p, e, generatorSOMinusOmega, generatorGOMinusSO,
-          generatorNormGOMinusGO, LR, S, size, elementsToConjugate;
+          generatorNormGOMinusGO, LR, S, size, elementsToConjugate, l33InOmega;
 
     if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
     all := not IsBound(opts.all) or opts.all;  # default to true
@@ -5150,8 +5150,16 @@ function(epsilon, n, q, opts...)
         fi;
     elif n = 12 then
         if epsilon = 1 then
+            # L3(3).2 lies in Omega+(12, p), and is then maximal, if and only
+            # if p = 1, 11 mod 12 and x^4 - 10x^2 + 13 splits over GF(p);
+            # otherwise L3(3) gives a novelty
+            l33InOmega := e = 1 and p mod 12 in [1, 11] and
+                          p mod 13 in [1, 3, 4, 9, 10, 12] and
+                          Length(RootsOfUPol(GF(p), UnivariatePolynomial(GF(p),
+                              [13, 0, -10, 0, 1] * One(GF(p))))) = 4;
             if novelties then
-                if (e = 1 and p mod 13 in [1, 3, 4, 9, 10, 12] and p <> 3) then
+                if (e = 1 and p mod 13 in [1, 3, 4, 9, 10, 12] and p <> 3 and
+                    not l33InOmega) then
                     # L33
                     LR := ReadAsFunction(Filename(CM_c9lib, "l33d12.g"))();
                     S := ModularReductionOfIntegralLattice(LR, q, opts);
@@ -5230,6 +5238,23 @@ function(epsilon, n, q, opts...)
                 Append(result, ConjugatesBySubsetsOfGenerators(S[1], elementsToConjugate));
                 Append(result, ConjugatesBySubsetsOfGenerators(S[2], elementsToConjugate));
                 Append(result, ConjugatesBySubsetsOfGenerators(S[3], elementsToConjugate));
+            fi;
+            if l33InOmega then
+                # L33.2
+                LR := ReadAsFunction(Filename(CM_c9lib, "l33d12.g"))();
+                S := ModularReductionOfIntegralLattice(LR, q, opts);
+                if not special and not general and not normaliser then
+                    size := 2 * SizePSL(3, 3) * 2;
+                    SetSize(S[1], size);
+                fi;
+                if all then
+                    elementsToConjugate := [generatorSOMinusOmega,
+                                            generatorGOMinusSO,
+                                            generatorNormGOMinusGO];
+                else
+                    elementsToConjugate := [];
+                fi;
+                Append(result, ConjugatesBySubsetsOfGenerators(S[1], elementsToConjugate));
             fi;
             if (e = 1 and p mod 13 in [1, 3, 4, 9, 10, 12]) then
                 # A13

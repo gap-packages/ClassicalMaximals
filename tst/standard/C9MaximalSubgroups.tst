@@ -315,6 +315,16 @@ gap> TestC9SubgroupsOrthogonalGroupGeneric(1,12,23, rec(novelties:=true, all:=fa
 gap> TestC9SubgroupsOrthogonalGroupGeneric(1,12,13, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(1,12,19, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(1,12,29, rec(all:=false));
+
+# L3(3).2 < Omega+(12, p) if p = 1, 11 mod 12 and x^4 - 10x^2 + 13 splits
+# mod p, e.g. p = 107; otherwise L3(3) gives a novelty
+gap> List(C9SubgroupsOrthogonalGroupGeneric(1, 12, 107, rec(all := false)), Size);
+[ 22464, 6227020800 ]
+gap> List(C9SubgroupsOrthogonalGroupGeneric(1, 12, 107, rec(novelties := true, all := false)), Size);
+[ 190080 ]
+gap> TestC9SubgroupsOrthogonalGroupGeneric(1, 12, 107, rec(all := false));
+gap> Collected(List(C9SubgroupsOrthogonalGroupGeneric(1, 12, 107), Size));
+[ [ 22464, 8 ], [ 6227020800, 4 ] ]
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,12,7, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,12,41, rec(all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,12,3^2, rec(all:=false));
