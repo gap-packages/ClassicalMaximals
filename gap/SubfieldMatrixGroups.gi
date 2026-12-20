@@ -177,7 +177,7 @@ function(d, q, overgroup...)
     size := SizeSp(d, q) * Gcd(q + 1, d / 2);
 
     if overgroup in ["general", "normaliser"] then
-        # zeta times a similitude with multiplier zeta ^ (-q - 1), a primitive
+        # zeta times a similarity with multiplier zeta ^ (-q - 1), a primitive
         # element of GF(q), and a generator of Z(GU(d, q)); like D, both
         # preserve every unitary form with support on the antidiagonal
         Append(generators, [DiagonalMat(Concatenation(List([1..d / 2], i -> zeta),
