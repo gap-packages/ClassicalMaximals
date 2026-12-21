@@ -1484,7 +1484,7 @@ gap> Length(C9SubgroupsSymplecticGroupGeneric(12,41));
 gap> Length(C9SubgroupsSymplecticGroupGeneric(12,41, rec(all:=false)));
 8
 gap> Length(C9SubgroupsSymplecticGroupGeneric(12,3^3));
-3
+6
 gap> Length(C9SubgroupsSymplecticGroupGeneric(12,29));
 12
 

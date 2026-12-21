@@ -224,6 +224,26 @@ gap> TestC9SubgroupsSymplecticGroupGeneric(12,7, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(12,3, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(12,2, rec(all:=false));
 
+# For q = p ^ 3, 2.L2(13) < Sp(12, q) extends to 2.L2(13).2 if and only if
+# q mod 28 in [1, 27]; then CSp(12, q) fuses two classes, as its normaliser
+# there is the product with the scalars. For q = 5 ^ 3, the last group is
+# 2.S4(q), which recog fails to recognise.
+gap> L := C9SubgroupsSymplecticGroupGeneric(12, 5^3);;
+gap> List(L, Size) = [2184, 2184, 2184, SizeSp(4, 5^3)];
+true
+gap> for G in L{[1 .. 3]} do
+>      CheckIsSubsetSp(12, 5^3, G);
+>      CheckSize(G);
+>    od;
+gap> List(C9SubgroupsSymplecticGroupGeneric(12, 3^3), Size);
+[ 4368, 4368, 4368, 4368, 4368, 4368 ]
+gap> oldRecogInfoLevel := InfoLevel(InfoRecog);;
+gap> SetInfoLevel(InfoRecog, 0);
+gap> G := C9SubgroupsSymplecticGroupGeneric(12, 3^3, rec(normaliser := true))[1];;
+gap> Size(RecogniseGroup(G)) = 4368 * 26 / 2;
+true
+gap> SetInfoLevel(InfoRecog, oldRecogInfoLevel);
+
 # In characteristic 2, L2(11) and L2(13) fix a quadratic form, so they lie
 # in O-(12, q) and are not maximal in Sp(12, q).
 gap> List(C9SubgroupsSymplecticGroupGeneric(12, 2^2), Size);
