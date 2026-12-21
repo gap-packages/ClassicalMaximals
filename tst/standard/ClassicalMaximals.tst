@@ -80,6 +80,15 @@ gap> Length(ClassicalMaximalsGeneric("L", 3, 4, rec(novelties := false)));
 gap> List(ClassicalMaximalsGeneric("S", 4, 5, rec(general := true)), Size)
 >    = List(ClassicalMaximalsGeneric("S", 4, 5), Size);  # no effect for Sp
 true
+gap> List(ClassicalMaximalsGeneric("S", 4, 8, rec(novelties := true)), Size);  # as Magma
+[ 200704, 392, 648, 260 ]
+gap> List(ClassicalMaximalsGeneric("S", 4, 4, rec(novelties := true, normaliser := true)), Size);  # as Magma
+[ 6912, 600, 204 ]
+
+# no novelties in C2 for n > 4: Tables 8.28 and 8.48 of [BHR13] list the
+# C2-subgroups as maximal in Sp(n, q)
+gap> ClassicalMaximalsGeneric("S", 6, 3, rec(classes := [1..8], novelties := true));
+[  ]
 
 #
 gap> NrCheckedMaximals("L", 2, 4);
@@ -1149,6 +1158,27 @@ gap> NrCheckedMaximals("S", 10, 7, rec( all := false ));
 15
 gap> NrCheckedMaximals("S", 12, 11, rec( all := false ));
 20
+
+# Overgroup options for type S, classes C1-C8; C5 over GF(2) is left out
+# since membership in it fails in GAP (see SubfieldMatrixGroups.tst)
+gap> NrCheckedOvergroupMaximals("S", 4, 5, rec(classes := [1..8], normaliser := true), true);
+7
+gap> NrCheckedOvergroupMaximals("S", 4, 7, rec(classes := [1..8], normaliser := true), true);
+8
+gap> NrCheckedOvergroupMaximals("S", 4, 9, rec(classes := [1..8], normaliser := true), true);
+8
+gap> NrCheckedOvergroupMaximals("S", 4, 16, rec(classes := [1..8], normaliser := true), true);
+7
+gap> NrCheckedOvergroupMaximals("S", 4, 16, rec(classes := [1..8], normaliser := true, all := false), true);
+4
+gap> NrCheckedOvergroupMaximals("S", 6, 3, rec(classes := [1..8], normaliser := true), true);
+8
+gap> NrCheckedOvergroupMaximals("S", 6, 5, rec(classes := [1..8], normaliser := true), true);
+9
+gap> NrCheckedOvergroupMaximals("S", 8, 3, rec(classes := [1..8], normaliser := true), true);
+12
+gap> NrCheckedOvergroupMaximals("S", 4, 8, rec(novelties := true, normaliser := true), true);
+4
 
 #
 gap> NrCheckedMaximals("O", 3, 11, rec( all := false ));

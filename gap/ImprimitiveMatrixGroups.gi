@@ -178,9 +178,11 @@ end);
 # < e_{k + 1}, ..., e_{2k}, f_{2k}, ..., f_{k + 1} >, ...
 # < e_{l - k + 1}, ..., e_{d / 2}, f_{d / 2}, ..., f_{l - k + 1} >,
 # where l = d / 2, m = d / t and k = m / 2.
+# With <overgroup> "normaliser" (see CM_OvergroupArgument), return its
+# normaliser in CSp(d, q).
 BindGlobal("SpNonDegenerateImprimitives",
-function(d, q, t)
-    local m, l, k, field, one, gens, Spgen, Xi, C, D, result;
+function(d, q, t, overgroup...)
+    local m, l, k, field, one, gens, Spgen, Xi, C, D, size, result;
 
     if IsOddInt(d) then
         ErrorNoReturn("<d> must be even");
@@ -265,16 +267,28 @@ function(d, q, t)
 
     fi;
 
-    result := MatrixGroupWithSize(field, gens, SizeSp(m, q) ^ t * Factorial(t));
-    return CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
+    size := SizeSp(m, q) ^ t * Factorial(t);
+    result := MatrixGroupWithSize(field, gens, size);
+    result := CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # a diagonal similarity with primitive multiplier, which acts on every
+        # summand and commutes with C and D
+        return MatrixGroupWithSize(field,
+                                   Concatenation(GeneratorsOfGroup(result),
+                                                 [NormSpMinusSp(d, q) ^ result!.baseChangeMatrix]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 # Construction as in Proposition 5.3 of [HR05]
 # We stabilise the decomposition into the 2 subspaces
 # < e_1, ..., e_l > and < f_l, ..., f_1 >.
+# With <overgroup> "normaliser" (see CM_OvergroupArgument), return its
+# normaliser in CSp(d, q).
 BindGlobal("SpIsotropicImprimitives",
-function(d, q)
-    local l, field, one, gens, J, GLgen, AorB, C, result;
+function(d, q, overgroup...)
+    local l, field, one, gens, J, GLgen, AorB, C, size, result;
 
     if IsOddInt(d) then
         ErrorNoReturn("<d> must be even");
@@ -311,8 +325,57 @@ function(d, q)
 
     Add(gens, C);
 
-    result := MatrixGroupWithSize(field, gens, SizeGL(l, q) * 2);
-    return CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
+    size := SizeGL(l, q) * 2;
+    result := MatrixGroupWithSize(field, gens, size);
+    result := CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # a diagonal similarity with primitive multiplier, which stabilises
+        # both subspaces
+        return MatrixGroupWithSize(field,
+                                   Concatenation(GeneratorsOfGroup(result),
+                                                 [NormSpMinusSp(d, q) ^ result!.baseChangeMatrix]),
+                                   size * (q - 1));
+    fi;
+    return result;
+end);
+
+# Return the subgroup GO^epsilon(2, q) wr S_2 of Sp(4, q), q even,
+# stabilizing a decomposition into two non-degenerate 2-spaces with a quadratic
+# form of type epsilon on each. With <overgroup> "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in CSp(4, q). A novelty under
+# the graph automorphism, cf. Table 8.14 of [BHR13].
+# Construction as in NoveltyImprims of Magma
+BindGlobal("Sp4OrthogonalImprimitives",
+function(epsilon, q, overgroup...)
+    local F, orthogonalGroup, gens, swap, form, size, result;
+    if IsOddInt(q) then
+        ErrorNoReturn("<q> must be even");
+    fi;
+    if not epsilon in [-1, 1] then
+        ErrorNoReturn("<epsilon> must be -1 or 1");
+    fi;
+    F := GF(q);
+    orthogonalGroup := GO(epsilon, 2, q);
+    gens := List(GeneratorsOfGroup(orthogonalGroup),
+                 g -> DirectSumMat(g, IdentityMat(2, F)));
+    swap := NullMat(4, 4, F);
+    swap{[1, 2]}{[3, 4]} := IdentityMat(2, F);
+    swap{[3, 4]}{[1, 2]} := IdentityMat(2, F);
+    Add(gens, swap);
+    # the polar form of the quadratic form, alternating for q even
+    form := InvariantBilinearForm(orthogonalGroup).matrix;
+    form := DirectSumMat(form, form);
+    size := 2 * Size(orthogonalGroup) ^ 2;
+
+    result := MatrixGroupWithSize(F, gens, size);
+    result := CM_ConjugateToGAPSymplecticForm(result, form, F);
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # CSp(4, q) = Sp(4, q) x Z(GL(4, q)) for q even
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [PrimitiveRoot(F) * IdentityMat(4, F)]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 # Construction as in Lemmata 5.2 and 5.3 of [HR10]

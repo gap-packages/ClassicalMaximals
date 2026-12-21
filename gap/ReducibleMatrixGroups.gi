@@ -472,10 +472,12 @@ function(d, q, k)
 end);
 
 
+# With <overgroup> "normaliser" (see CM_OvergroupArgument), return its
+# normaliser in CSp(d, q).
 # Construction as in Proposition 4.3 of [HR05]
 BindGlobal("SpStabilizerOfIsotropicSubspace",
-function(d, q, k)
-    local l, field, gens, I, J, GLgen, Xi, SpDim, Spgen, Yi, result;
+function(d, q, k, overgroup...)
+    local l, field, gens, I, J, GLgen, Xi, SpDim, Spgen, Yi, size, result;
 
     if IsOddInt(d) then
         ErrorNoReturn("<d> must be even");
@@ -533,15 +535,27 @@ function(d, q, k)
     fi;
 
     # Size according to Table 2.3 of [BHR13]
-    result := MatrixGroupWithSize(field, gens, q ^ (k * d + QuoInt(k - 3 * k * k, 2)) * SizeGL(k, q) * SizeSp(d - 2 * k, q));
-    return CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
+    size := q ^ (k * d + QuoInt(k - 3 * k * k, 2)) * SizeGL(k, q) * SizeSp(d - 2 * k, q);
+    result := MatrixGroupWithSize(field, gens, size);
+    result := CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # a diagonal similarity with primitive multiplier, which stabilises
+        # every coordinate subspace
+        return MatrixGroupWithSize(field,
+                                   Concatenation(GeneratorsOfGroup(result),
+                                                 [NormSpMinusSp(d, q) ^ result!.baseChangeMatrix]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 
+# With <overgroup> "normaliser" (see CM_OvergroupArgument), return its
+# normaliser in CSp(d, q).
 # Construction as in Proposition 4.4 of [HR05]
 BindGlobal("SpStabilizerOfNonDegenerateSubspace",
-function(d, q, k)
-    local l, field, gens, twok, Spgen, Xi, Yi, result;
+function(d, q, k, overgroup...)
+    local l, field, gens, twok, Spgen, Xi, Yi, size, result;
 
     if IsOddInt(d) then
         ErrorNoReturn("<d> must be even");
@@ -577,8 +591,56 @@ function(d, q, k)
     od;
 
     # Size according to Table 2.3 of [BHR13], whose k is our 2k.
-    result :=  MatrixGroupWithSize(field, gens, SizeSp(twok, q) * SizeSp(d - twok, q));
-    return CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
+    size := SizeSp(twok, q) * SizeSp(d - twok, q);
+    result := MatrixGroupWithSize(field, gens, size);
+    result := CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # a diagonal similarity with primitive multiplier, which stabilises
+        # both summands
+        return MatrixGroupWithSize(field,
+                                   Concatenation(GeneratorsOfGroup(result),
+                                                 [NormSpMinusSp(d, q) ^ result!.baseChangeMatrix]),
+                                   size * (q - 1));
+    fi;
+    return result;
+end);
+
+# Return the subgroup of Sp(4, q), q even, stabilizing a point contained in
+# a totally isotropic line, a Borel subgroup [q ^ 4]:(q - 1) ^ 2. With
+# <overgroup> "normaliser" (see CM_OvergroupArgument), return its normaliser
+# in CSp(4, q). A novelty under the graph automorphism, which swaps the
+# stabilizers of a point and of a totally isotropic line, cf. Table 8.14 of
+# [BHR13].
+# Construction as in NoveltyReduct of Magma
+BindGlobal("Sp4StabilizerOfIsotropicFlag",
+function(q, overgroup...)
+    local F, z, Transvection, gens, size, result;
+    if IsOddInt(q) then
+        ErrorNoReturn("<q> must be even");
+    fi;
+    F := GF(q);
+    z := PrimitiveRoot(F);
+    # I + E_{i, j} + E_{k, l} for each pair [i, j], [k, l] in <positions>
+    Transvection := function(positions)
+        local T, pos;
+        T := IdentityMat(4, F);
+        for pos in positions do
+            T[pos[1], pos[2]] := One(F);
+        od;
+        return T;
+    end;
+
+    # lower triangular, so the stabilized flag is < e_1 > in < e_1, e_2 >
+    gens := [DiagonalMat([z, z ^ 0, z ^ 0, z ^ -1]), DiagonalMat([z ^ 0, z, z ^ -1, z ^ 0]),
+             Transvection([[4, 1]]), Transvection([[2, 1], [4, 3]]),
+             Transvection([[3, 1], [4, 2]]), Transvection([[3, 2]])];
+    size := q ^ 4 * (q - 1) ^ 2;
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # CSp(4, q) = Sp(4, q) x Z(GL(4, q)) for q even
+        return MatrixGroupWithSize(F, Concatenation(gens, [z * IdentityMat(4, F)]), size * (q - 1));
+    fi;
+    result := MatrixGroupWithSize(F, gens, size);
+    return CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(4, F), F);
 end);
 
 # Construction as in Lemma 4.2 of [HR10]

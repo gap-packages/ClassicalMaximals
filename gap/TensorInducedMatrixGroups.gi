@@ -241,10 +241,12 @@ function(m, t, q)
     return CM_ConjugateToGAPUnitaryForm(result, AntidiagonalMat(d, F), F);
 end);
 
+# With <overgroup> "normaliser" (see CM_OvergroupArgument), return its
+# normaliser in CSp(m ^ t, q).
 # Construction as in Proposition 10.3 of [HR05]
 BindGlobal("TensorInducedDecompositionStabilizerInSp",
-function(m, t, q)
-    local field, I, gens, D, result, standardForm, formMatrix;
+function(m, t, q, overgroup...)
+    local field, I, gens, D, size, result, standardForm, formMatrix;
 
     if IsOddInt(m) then
         ErrorNoReturn("<m> must be even");
@@ -272,8 +274,19 @@ function(m, t, q)
 
     # Size according to the aforementioned proposition, but we add a
     # factor of 2 because we want the size of G, not of G / Z(G)
-    result := MatrixGroupWithSize(field, gens, SizeSp(m, q) ^ t * Factorial(t));
-    return CM_ConjugateToGAPSymplecticForm(result, formMatrix, field);
+    size := SizeSp(m, q) ^ t * Factorial(t);
+    result := MatrixGroupWithSize(field, gens, size);
+    result := CM_ConjugateToGAPSymplecticForm(result, formMatrix, field);
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # D on one factor is a similarity with primitive multiplier; it
+        # normalises the group, which contains D on one factor times D ^ -1 on
+        # another
+        D := KroneckerProduct(D, IdentityMat(m ^ (t - 1), field));
+        return MatrixGroupWithSize(field, Concatenation(GeneratorsOfGroup(result),
+                                                        [D ^ result!.baseChangeMatrix]),
+                                   size * (q - 1));
+    fi;
+    return result;
 end);
 
 # Construction as in Lemma 10.3 in [HR10]

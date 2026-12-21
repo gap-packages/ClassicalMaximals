@@ -303,9 +303,11 @@ function(epsilon, d, q)
 end);
 
 
+# With <overgroup> "normaliser" (see CM_OvergroupArgument), return its
+# normaliser CSp(d, q0) Z(GL(d, p ^ e)) in CSp(d, p ^ e).
 # Construction as in Proposition 8.2 of [HR05]
 BindGlobal("SubfieldSp",
-function (d, p, e, f)
+function (d, p, e, f, overgroup...)
     local field, q0, b, gens, l, zeta, omega, zetaPower, C, gen, result;
 
     if IsOddInt(d) then
@@ -347,7 +349,16 @@ function (d, p, e, f)
         result := MatrixGroupWithSize(field, gens, SizeSp(d, q0) * 2);
     fi;
 
-    return CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
+    result := CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # a similarity of Sp(d, q0) with primitive multiplier, and the
+        # scalars; C above is a scalar multiple of the former
+        C := ImmutableMatrix(field, NormSpMinusSp(d, q0)) ^ result!.baseChangeMatrix;
+        return MatrixGroupWithSize(field, Concatenation(GeneratorsOfGroup(result),
+                                                        [C, PrimitiveRoot(field) * One(C)]),
+                                   SizeSp(d, q0) * (p ^ e - 1));
+    fi;
+    return result;
 end);
 
 # Construction as in Proposition 8.1 of [HR10]

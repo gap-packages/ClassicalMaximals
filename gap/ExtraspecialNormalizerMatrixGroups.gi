@@ -743,10 +743,12 @@ function(r, m, q)
     return result;
 end);
 
+# With <overgroup> "normaliser" (see CM_OvergroupArgument), return its
+# normaliser in CSp(2 ^ m, q).
 # Construction as in Proposition 9.5 of [HR05]
 BindGlobal("ExtraspecialNormalizerInSp",
-function(m, q)
-    local F, result, gramMatrix;
+function(m, q, overgroup...)
+    local F, result, gramMatrix, U1, c;
     if not 2 ^ m > 2 then
         ErrorNoReturn("2 ^ <m> must be at least 4 in the symplectic case");
     fi;
@@ -769,6 +771,21 @@ function(m, q)
                                                      i -> [2 * i, 2 * i - 1, -1])));
     result := CM_ConjugateToGAPSymplecticForm(result, gramMatrix, F);
 
+    if CM_OvergroupArgument(overgroup) = "normaliser" then
+        # U1 normalises the extraspecial group and scales the form by 2; if 2
+        # is a square, it lies in the group times the scalars, and CSp fuses
+        # c = 2 classes, cf. Table 8.12 of [BHR13]
+        U1 := Extraspecial2MinusTypeNormalizerInGL(m, q, "S").listOfUi[1];
+        if (q - 1) mod 8 = 0 or (q - 7) mod 8 = 0 then
+            c := 2;
+        else
+            c := 1;
+        fi;
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [U1 ^ result!.baseChangeMatrix,
+                                                     PrimitiveRoot(F) * IdentityMat(2 ^ m, F)]),
+                                   Size(result) * (q - 1) / c);
+    fi;
     return result;
 end);
 
