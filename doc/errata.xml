@@ -148,13 +148,28 @@ These remarks concern <Cite Key="BHR13"/>.
   extends to <M>2^{\cdot}L_2(13).2</M> in <M>{\rm Sp}_{12}(q)</M> if
   and only if <M>q \equiv \pm 1 \pmod{28}</M>, but the statement draws
   this conclusion only for <M>q = p</M>. For <M>q = p^3</M> both cases
-  occur. If <M>q \equiv \pm 1 \pmod{28}</M>, for example <M>q = 27</M>,
-  then <M>S = G.2</M>, with trivial class stabiliser and a single
-  <M>{\rm Aut}\,\Omega</M>-class, so the row of Table 8.81 should read
-  <M>2^{\cdot}L_2(13).2</M>, <M>c = 6</M>, Stab <M>1</M>. If
-  <M>q \equiv \pm 13 \pmod{28}</M>, for example <M>q = 125</M>, the
-  statement and the printed row (<M>c = 3</M>, Stab
-  <M>\langle \delta \rangle</M>) are right.
+  occur, for example <M>q = 27</M> and <M>q = 125</M>.
+  <P/>
+  The outer automorphism of <M>G</M> stabilises each of the three
+  <M>12</M>-dimensional representations, so it is induced by some
+  <M>g \in {\rm GL}_{12}(q)</M>. As <M>G</M> is absolutely irreducible,
+  <M>g</M> is unique up to <M>G</M> and scalars, and the symplectic form
+  is unique up to scalars, so <M>g</M> is a similarity. Multiplying
+  <M>g</M> by <M>\lambda</M> multiplies its multiplier by
+  <M>\lambda^2</M>, so only the square class of the multiplier matters.
+  <P/>
+  If the multiplier is a square, that is, if
+  <M>q \equiv \pm 1 \pmod{28}</M>, then <M>g</M> can be chosen in
+  <M>{\rm Sp}_{12}(q)</M>, so <M>S = G.2</M>. Every element of
+  <M>{\rm CSp}_{12}(q)</M> normalising <M>G</M> then has square
+  multiplier, so <M>\delta</M> does not stabilise the class of <M>G</M>
+  and each representation gives two classes. As <M>\phi</M> permutes
+  the three representations, the row of Table 8.81 should read
+  <M>2^{\cdot}L_2(13).2</M>, <M>c = 6</M>, Stab <M>1</M>.
+  <P/>
+  Otherwise <M>g</M> itself shows that <M>\delta</M> stabilises the
+  class of <M>G</M>, and the statement and the printed row
+  (<M>c = 3</M>, Stab <M>\langle \delta \rangle</M>) are right.
 </Item>
 </List>
 </Section>
