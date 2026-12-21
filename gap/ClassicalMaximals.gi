@@ -892,25 +892,6 @@ function(n, q, opts...)
                 Add(result, S[1]);
             fi;
         fi;
-        if (e = 1 and p mod 3 = 1 and p mod 5 in [2, 3]) then
-            # 3.A6.2_3
-            # TODO is this subgroup really maximal?
-            # see Proposition 6.2.2 in [BHR13]
-            LR := ReadAsFunction(Filename(CM_c9lib, "3a6d9.g"))();
-            S := ModularReductionOfIntegralLattice(LR, q, opts);
-            if not general then
-                size := Gcd(q - 1, 9) * 720;
-                SetSize(S[1], size);
-            fi;
-            if all then
-                numberOfConjugates := Gcd(q - 1, 9);
-                Append(result, ConjugatesInGeneralGroup(S[1],
-                                                        generatorGLMinusSL,
-                                                        numberOfConjugates));
-            else
-                Add(result, S[1]);
-            fi;
-        fi;
         if q = 7 then
             # 3.A7
             LR := ReadAsFunction(Filename(CM_c9lib, "3a7d15b.g"))();
@@ -2153,25 +2134,6 @@ function(n, q, opts...)
                 Add(result, S[1]);
             fi;
         fi;
-        if (e = 1 and p mod 3 = 2 and p mod 5 in [2, 3] and p > 2) then
-            # 3.A6.2_3
-            # TODO is this subgroup really maximal?
-            # see Proposition 6.2.2 in [BHR13]
-            LR := ReadAsFunction(Filename(CM_c9lib, "3a6d9.g"))();
-            S := ModularReductionOfIntegralLattice(LR, q * q, opts);
-            if not general and not normaliser then
-                size := Gcd(q + 1, 9) * 720;
-                SetSize(S[1], size);
-            fi;
-            if all then
-                numberOfConjugates := Gcd(q + 1, 9);
-                Append(result, ConjugatesInGeneralGroup(S[1],
-                                                        generatorGUMinusSU,
-                                                        numberOfConjugates));
-            else
-                Add(result, S[1]);
-            fi;
-        fi;
         if q = 2 then
             # 3J3
             S := ReadAsFunction(Filename(CM_c9lib, "3j3d9f4.g"))();
@@ -2452,26 +2414,6 @@ function(n, q, opts...)
             fi;
             if all then
                 numberOfConjugates := Gcd(q + 1, 12);
-                Append(result, ConjugatesInGeneralGroup(S[1],
-                                                        generatorGUMinusSU,
-                                                        numberOfConjugates));
-            else
-                Add(result, S[1]);
-            fi;
-        fi;
-        if q = 5 then
-            # 6A7
-            # TODO is this subgroup really maximal?
-            # see Theorem 6.3.1 (iii) in [BHR13]
-            LR := ReadAsFunction(Filename(CM_c9lib, "6a7d24.g"))();
-            S := ModularReductionOfIntegralLattice(LR, q * q, opts);
-            S := Filtered(S, s -> DimensionOfMatrixGroup(s) = 12);
-            if not general and not normaliser then
-                size := 15120;
-                SetSize(S[1], size);
-            fi;
-            if all then
-                numberOfConjugates := 6;
                 Append(result, ConjugatesInGeneralGroup(S[1],
                                                         generatorGUMinusSU,
                                                         numberOfConjugates));

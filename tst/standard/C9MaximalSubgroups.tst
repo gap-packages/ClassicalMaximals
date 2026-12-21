@@ -106,6 +106,8 @@ gap> TestC9SubgroupsSpecialLinearGroupGeneric(8,241, rec(all:=false));
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(8,5, rec(all:=false));
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(9,5, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(9,5, rec(all:=false));
+gap> List(C9SubgroupsSpecialLinearGroupGeneric(9,7, rec(all:=false)), Size);
+[ 10260, 7560, 199312841548800 ]
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(10,2, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(10,23, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSpecialLinearGroupGeneric(10,9, rec(novelties:=true, all:=false));
@@ -161,6 +163,8 @@ gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(9,2, rec(novelties:=true, all:=fa
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(9,107, rec(all:=false));  # Error, Orbit too long, increase opt.OrbitLengthLimit
 #@fi
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(9,2, rec(all:=false));
+gap> List(C9SubgroupsSpecialUnitaryGroupGeneric(9,17, rec(all:=false)), Size);
+[ 291963643424759255040 ]
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(10,19, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(10,4, rec(all:=false));
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(9,8, rec(all:=false));
@@ -179,6 +183,8 @@ gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(11,43, rec(all:=false));
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(12,11, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(12,11, rec(all:=false));
 gap> TestC9SubgroupsSpecialUnitaryGroupGeneric(12,5, rec(all:=false));
+gap> List(C9SubgroupsSpecialUnitaryGroupGeneric(12,5, rec(all:=false)), Size);
+[ 36432, 2690072985600 ]
 gap> TestC9SubgroupsSymplecticGroupGeneric(4,7, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(4,7, rec(all:=false));
 gap> TestC9SubgroupsSymplecticGroupGeneric(4,11, rec(all:=false));
