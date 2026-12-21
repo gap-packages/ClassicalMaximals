@@ -1012,7 +1012,7 @@ gap> NrCheckedMaximals("O-", 20, 3, [1..8]);
 31
 gap> NrCheckedMaximals("O+", 48, 3, [4]);
 30
-gap> NrCheckedMaximals("O+", 64, 3, [7]);  # Magma also returns O^+(4,q) wr S_t for n = 4^t, t > 2, contrary to [KL90] Table 3.5.E
+gap> NrCheckedMaximals("O+", 64, 3, [7]);
 14
 gap> NrCheckedMaximals("O+", 80, 3, [4]);
 31
@@ -1102,7 +1102,7 @@ gap> NrCheckedMaximals("S", 4, 11, rec( all := false ));
 9
 gap> NrCheckedMaximals("S", 6, 7, rec( all := false ));
 12
-gap> NrCheckedMaximals("S", 6, 9, rec( all := false ));  # error in magma
+gap> NrCheckedMaximals("S", 6, 9, rec( all := false ));
 12
 gap> NrCheckedMaximals("S", 6, 11, rec( all := false ));
 12
@@ -1393,9 +1393,9 @@ gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(8,59));
 4
 gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(8,71));
 8
-gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(8,31));  # error in magma
+gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(8,31));
 16
-gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(8,79));  # error in magma
+gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(8,79));
 16
 gap> Length(C9SubgroupsSpecialUnitaryGroupGeneric(9,2, rec(novelties:=true)));
 3
