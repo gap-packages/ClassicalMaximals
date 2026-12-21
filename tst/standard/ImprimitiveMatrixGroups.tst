@@ -8,6 +8,8 @@ gap> TestImprimitivesMeetSL := function(n, q, t)
 >   G := ImprimitivesMeetSL(n, q, t);
 >   CheckIsSubsetSL(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("L", n, q, "general", G,
+>                              ImprimitivesMeetSL(n, q, t, "general"));
 > end;;
 gap> TestImprimitivesMeetSL(2, 3, 2);
 gap> TestImprimitivesMeetSL(4, 8, 2);

@@ -9,6 +9,8 @@ gap> TestSLStabilizerOfSubspace := function(n, q, k)
 >   G := SLStabilizerOfSubspace(n, q, k);
 >   CheckIsSubsetSL(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("L", n, q, "general", G,
+>                              SLStabilizerOfSubspace(n, q, k, "general"));
 > end;;
 gap> TestSLStabilizerOfSubspace(4, 3, 2);
 gap> TestSLStabilizerOfSubspace(3, 8, 2);

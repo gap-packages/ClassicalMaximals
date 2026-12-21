@@ -5,9 +5,11 @@
 # divisor of <A>e</A>. We further demand that <A>p</A> be a prime number and
 # that the quotient <C>e / f</C> be a prime number as well, i.e. <C>GF(p ^ e)
 # </C> is a prime extension of <C>GF(p ^ f)</C>.
+# With <overgroup> "general" or "normaliser" (see CM_OvergroupArgument),
+# return that subgroup of <M>GL(n, p ^ e)</M> instead, the normaliser.
 # Construction as in Proposition 8.1 of [HR05] 
 BindGlobal("SubfieldSL", 
-function(n, p, e, f)
+function(n, p, e, f, overgroup...)
     local F, AandB, C, D, c, k, lambda, zeta, omega, z, X,
         size;
     if e mod f <> 0 or not IsPrimeInt(QuoInt(e, f)) then
@@ -23,6 +25,13 @@ function(n, p, e, f)
 
     # Size according to Table 2.8 of [BHR13]
     size := SizeSL(n, p ^ f) * Gcd(QuoInt(p ^ e - 1, p ^ f - 1), n);
+
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        omega := zeta ^ QuoInt(p ^ e - 1, p ^ f - 1);
+        D := DiagonalMat(Concatenation([omega], List([2..n], i -> zeta ^ 0)));
+        return MatrixGroupWithSize(F, Concatenation(AandB, [D, zeta * IdentityMat(n, F)]),
+                                   SizeSL(n, p ^ f) * (p ^ e - 1));
+    fi;
 
     if c = Gcd(p ^ f - 1, n) then
         return MatrixGroupWithSize(F, Concatenation(AandB, [C]), size);

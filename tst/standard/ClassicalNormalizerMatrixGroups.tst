@@ -8,6 +8,8 @@ gap> TestSymplecticNormalizerInSL := function(n, q)
 >   G := SymplecticNormalizerInSL(n, q);
 >   CheckIsSubsetSL(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("L", n, q, "general", G,
+>                              SymplecticNormalizerInSL(n, q, "general"));
 > end;;
 gap> TestSymplecticNormalizerInSL(4, 3);
 gap> TestSymplecticNormalizerInSL(4, 5);
@@ -19,6 +21,8 @@ gap> TestUnitaryNormalizerInSL := function(n, q)
 >   G := UnitaryNormalizerInSL(n, q);
 >   CheckIsSubsetSL(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("L", n, q, "general", G,
+>                              UnitaryNormalizerInSL(n, q, "general"));
 > end;;
 gap> TestUnitaryNormalizerInSL(4, 9);
 gap> TestUnitaryNormalizerInSL(3, 9);
@@ -30,6 +34,8 @@ gap> TestOrthogonalNormalizerInSL := function(epsilon, n, q)
 >   G := OrthogonalNormalizerInSL(epsilon, n, q);
 >   CheckIsSubsetSL(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("L", n, q, "general", G,
+>                              OrthogonalNormalizerInSL(epsilon, n, q, "general"));
 > end;;
 gap> TestOrthogonalNormalizerInSL(0, 3, 5);
 gap> TestOrthogonalNormalizerInSL(-1, 6, 5);
