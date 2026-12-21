@@ -47,16 +47,22 @@ gap> MaximalSubgroupClassRepsOrthogonalGroup(1, 4, 3);
 Error, O^+(4,q) is not quasisimple
 
 # Options implemented only for some classes
-gap> ClassicalMaximalsGeneric("L", 4, 7, rec(novelties := true));
+gap> implemented := rec(novelties := [9], special := [1..9], general := [9],
+>                       normaliser := [9]);;
+gap> CM_CheckImplementedOptions(rec(classes := [1..9], novelties := true), implemented);
 Error, option <novelties> is implemented only for classes [ 9 ]
-gap> ClassicalMaximalsGeneric("U", 3, 5, rec(classes := [1, 9], general := true));
+gap> CM_CheckImplementedOptions(rec(classes := [1, 9], general := true), implemented);
 Error, option <general> is implemented only for classes [ 9 ]
-gap> ClassicalMaximalsGeneric("S", 4, 5, rec(classes := [2], normaliser := true));
-Error, option <normaliser> is implemented only for classes [ 9 ]
-gap> ClassicalMaximalsGeneric("O+", 8, 7, rec(special := true));
-Error, option <special> is implemented only for classes [ 9 ]
+gap> CM_CheckImplementedOptions(rec(classes := [1, 9], special := true), implemented);
+gap> CM_CheckImplementedOptions(rec(classes := [9], normaliser := true), implemented);
 gap> List(ClassicalMaximalsGeneric("L", 4, 11, rec(classes := [9], novelties := true)), Size);
 [ 336, 336 ]
+gap> List(ClassicalMaximalsGeneric("L", 4, 7, rec(novelties := true)), Size);  # as Magma
+[ 203297472, 33784128 ]
+gap> List(ClassicalMaximalsGeneric("L", 2, 7, rec(novelties := true)), Size);  # D12, D16 < PGL(2, 7)
+[ 12, 16 ]
+gap> List(ClassicalMaximalsGeneric("L", 3, 4, rec(novelties := true)), Size);
+[ 576, 180, 63 ]
 gap> Length(ClassicalMaximalsGeneric("L", 3, 4, rec(novelties := false)));
 9
 gap> List(ClassicalMaximalsGeneric("S", 4, 5, rec(general := true)), Size)

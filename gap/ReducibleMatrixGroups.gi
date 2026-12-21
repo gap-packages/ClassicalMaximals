@@ -23,6 +23,68 @@ function(n, q, k, overgroup...)
     return MatrixGroupWithSize(F, gens, size);
 end);
 
+# Return the subgroup of SL(n, q) stabilizing a k-space U contained in an
+# (n - k)-space W, for k < n / 2: U = < e_{n-k+1}, ..., e_n > and
+# W = < e_{k+1}, ..., e_n >. With <overgroup> "general" or "normaliser",
+# return its normaliser in GL(n, q). A novelty under the graph automorphism,
+# which swaps the stabilizers of U and of W.
+# Construction as in SLStabOfNSpaceMeetDual of Magma
+BindGlobal("SLStabilizerOfIncidentSubspaces",
+function(n, q, k, overgroup...)
+    local F, z, Diagonal, Transvection, blocks, gens, size;
+    if not 2 * k < n then
+        ErrorNoReturn("<k> must be less than <n> / 2");
+    fi;
+    F := GF(q);
+    z := PrimitiveRoot(F);
+    # diag(1, ..., z, ..., z ^ -1, ..., 1) with z at i and z ^ -1 at j
+    Diagonal := function(i, j)
+        local D;
+        D := IdentityMat(n, F);
+        D[i, i] := z;
+        D[j, j] := z ^ -1;
+        return D;
+    end;
+    Transvection := {i, j} -> IdentityMat(n, F) + SquareSingleEntryMatrix(F, n, i, j);
+
+    blocks := MatDirectProduct(SL(k, q), SL(n - 2 * k, q), SL(k, q));
+    gens := Concatenation(GeneratorsOfGroup(blocks),
+                          [Diagonal(1, k + 1), Diagonal(1, n),
+                           Transvection(1, k + 1), Transvection(1, n - k + 1),
+                           Transvection(k + 1, n - k + 1)]);
+    # unipotent radical for the blocks of sizes k, n - 2k, k, times the Levi
+    # complement S(GL(k, q) x GL(n - 2k, q) x GL(k, q))
+    size := q ^ (2 * k * (n - 2 * k) + k ^ 2) * SizeSL(k, q) ^ 2
+            * SizeSL(n - 2 * k, q) * (q - 1) ^ 2;
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        return MatrixGroupWithSize(F, Concatenation(gens, [GLMinusSL(n, q)]), size * (q - 1));
+    fi;
+    return MatrixGroupWithSize(F, gens, size);
+end);
+
+# Return the subgroup of SL(n, q) stabilizing the decomposition
+# F ^ n = < e_1, ..., e_{n-k} > + < e_{n-k+1}, ..., e_n >, for k < n / 2.
+# With <overgroup> "general" or "normaliser", return its normaliser in
+# GL(n, q). A novelty under the graph automorphism, like
+# SLStabilizerOfIncidentSubspaces.
+# Construction as in SLStabOfNSpaceMissDual of Magma
+BindGlobal("SLStabilizerOfComplementarySubspaces",
+function(n, q, k, overgroup...)
+    local F, z, D, gens, size;
+    if not 2 * k < n then
+        ErrorNoReturn("<k> must be less than <n> / 2");
+    fi;
+    F := GF(q);
+    z := PrimitiveRoot(F);
+    D := DiagonalMat(Concatenation([z], List([2..n - 1], i -> z ^ 0), [z ^ -1]));
+    gens := Concatenation(GeneratorsOfGroup(MatDirectProduct(SL(n - k, q), SL(k, q))), [D]);
+    size := SizeSL(n - k, q) * SizeSL(k, q) * (q - 1);
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        return MatrixGroupWithSize(F, Concatenation(gens, [GLMinusSL(n, q)]), size * (q - 1));
+    fi;
+    return MatrixGroupWithSize(F, gens, size);
+end);
+
 # Construction as in Proposition 4.5 of [HR05]
 # The subspace stabilised is < e_1, e_2, ..., e_k >.
 BindGlobal("SUStabilizerOfIsotropicSubspace",
