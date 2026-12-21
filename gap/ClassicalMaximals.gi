@@ -4961,10 +4961,8 @@ function(epsilon, n, q, opts...)
                     fi;
                     Append(result, ConjugatesBySubsetsOfGenerators(S[1], elementsToConjugate));
                 fi;
-                if (e = 1 and p mod 11 in [2, 6, 7, 8, 10]) then
+                if (e = 1 and p mod 11 in [2, 6, 7, 8, 10] and p <> 2) then
                     # L211b
-                    # TODO is this subgroup really maximal for p = 2?
-                    # see Proposition 4.9.62 in [BHR13]
                     LR := ReadAsFunction(Filename(CM_c9lib, "l211d10b.g"))();
                     S := ModularReductionOfIntegralLattice(LR, q, opts);
                     if not special and not general and not normaliser then
