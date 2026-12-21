@@ -183,12 +183,15 @@ function(epsilon, d1, d2, q)
     return CM_ConjugateToGAPSymplecticForm(result, formMatrix, field);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the tensor decomposition there.
 # Construction as in Lemma 7.3 of [HR10]
 BindGlobal("OrthogonalTensorProductStabilizerInOmega",
-function(epsilon, epsilon_1, epsilon_2, d1, d2, q)
+function(epsilon, epsilon_1, epsilon_2, d1, d2, q, overgroup...)
     local d, field, zeta, gens, size, F1, F2, F, orthogonalGens_1, orthogonalGens_2,
     squareDiscriminant_1, squareDiscriminant_2, G_1, G_2, one, xi, alpha, beta,
-    A, B, E_1, E_2, D, gen, result;
+    A, B, E_1, E_2, D, gen, result, I_d1, I_d2, extra, index;
 
     if IsEvenInt(q) then
         ErrorNoReturn("<q> must be odd");
@@ -412,13 +415,59 @@ function(epsilon, epsilon_1, epsilon_2, d1, d2, q)
     od;
 
     result := MatrixGroupWithSize(field, gens, size);
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, BilinearToQuadraticForm(F), field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, BilinearToQuadraticForm(F), field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The stabilizer in CO consists of the g_1 \otimes g_2 for similarities
+    # g_i, as the factors are not isometric. For d1 and d2 even, those in GO
+    # have determinant 1, and form GO(epsilon_1, d1, q) \otimes
+    # GO(epsilon_2, d2, q).<D>; otherwise one factor is odd-dimensional and
+    # its similarities are scalars times isometries.
+    I_d1 := IdentityMat(d1, field);
+    I_d2 := IdentityMat(d2, field);
+    if IsEvenInt(d1) and IsEvenInt(d2) then
+        extra := [G_1, G_2, D];
+        index := SizeGO(epsilon_1, d1, q) * SizeGO(epsilon_2, d2, q) / size;
+    else
+        extra := [KroneckerProduct(orthogonalGens_1.S, I_d2)];
+        index := 2;
+        if overgroup in ["general", "normaliser"] then
+            if epsilon = 0 then
+                Add(extra, -IdentityMat(d, field));
+            else
+                Add(extra, KroneckerProduct(orthogonalGens_1.G, I_d2));
+            fi;
+            index := 2 * index;
+        fi;
+    fi;
+    if overgroup = "normaliser" then
+        Add(extra, zeta * IdentityMat(d, field));
+        if epsilon = 0 then
+            index := index * (q - 1) / 2;
+        else
+            if IsOddInt(d2) then
+                E_1 := CM_DiagonalFormSimilarity(d1, q, squareDiscriminant_1);
+            fi;
+            # multiplier zeta
+            Add(extra, KroneckerProduct(E_1, I_d2));
+            index := index * (q - 1);
+        fi;
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the tensor decomposition there.
 # Construction as in Lemma 7.4 of [HR10]
 BindGlobal("SymplecticTensorProductStabilizerInOmega",
-function(d1, d2, q)
-    local d, m, gcd, field, one, gens, SpGen, size, zeta, A, B, Q, result;
+function(d1, d2, q, overgroup...)
+    local d, m, gcd, field, one, gens, SpGen, size, zeta, A, B, Q, result,
+    extra, index;
 
     if IsOddInt(d1) or IsOddInt(d2) then
         ErrorNoReturn("<d1> and <d2> must be even");
@@ -461,5 +510,27 @@ function(d1, d2, q)
     Q{[m + 1..d]}{[1..m]} := NullMat(m, m, field);
 
     result := MatrixGroupWithSize(field, gens, size);
-    return CM_ConjugateToGAPOrthogonalForm(result, 1, Q, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, 1, Q, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The stabilizer in CO consists of the g_1 \otimes g_2 for symplectic
+    # similarities g_i; those in GO form Sp(d1, q) \otimes Sp(d2, q).<A \otimes
+    # B> and lie in SO. A and B are similarities of multiplier zeta and
+    # zeta ^ -1.
+    zeta := PrimitiveRoot(field);
+    A := IdentityMat(d1, field);
+    A{[1..d1 / 2]}{[1..d1 / 2]} := zeta * IdentityMat(d1 / 2, field);
+    B := IdentityMat(d2, field);
+    B{[1..d2 / 2]}{[1..d2 / 2]} := zeta ^ (-1) * IdentityMat(d2 / 2, field);
+    extra := [KroneckerProduct(A, B)];
+    index := SizeSp(d1, q) * SizeSp(d2, q) / size;
+    if overgroup = "normaliser" then
+        Add(extra, KroneckerProduct(A, IdentityMat(d2, field)));
+        index := index * (q - 1);
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);

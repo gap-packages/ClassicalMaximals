@@ -772,10 +772,13 @@ function(m, q)
     return result;
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead; it
+# lies in Omega except for the similarities.
 # Construction as in Proposition 9.1 of [HR10]
 BindGlobal("ExtraspecialNormalizerInOmega",
-function(m, q)
-    local F, result;
+function(m, q, overgroup...)
+    local F, result, factorization, extra, index;
     if not 2 ^ m > 4 then
         ErrorNoReturn("2 ^ <m> must be at least 8 in the orthogonal case");
     fi;
@@ -786,6 +789,23 @@ function(m, q)
     # This group now preserves the bilinear form given by the identity matrix
     # and we conjugate it so that it preserves the standard GAP form
     result := CM_ConjugateToGAPOrthogonalForm(result, 1, BilinearToQuadraticForm(IdentityMat(2 ^ m, F)), F);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
 
-    return result;
+    extra := [];
+    index := 1;
+    if overgroup = "normaliser" then
+        Add(extra, PrimitiveRoot(F) * IdentityMat(2 ^ m, F));
+        index := (q - 1) / 2;
+        factorization := PrimePowersInt(q);
+        if IsOddInt(factorization[2]) and factorization[1] mod 8 in [3, 5] then
+            # V_1 has multiplier 2, a non-square
+            Add(extra, OddExtraspecialNormalizerInGL(2, m, q).listOfVi[1]);
+            index := 2 * index;
+        fi;
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);

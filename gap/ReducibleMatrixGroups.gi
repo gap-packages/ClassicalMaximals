@@ -581,11 +581,15 @@ function(d, q, k)
     return CM_ConjugateToGAPSymplecticForm(result, AntidiagonalHalfOneMat(d, field), field);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the subspace there.
 # Construction as in Lemma 4.2 of [HR10]
 BindGlobal("OmegaStabilizerOfIsotropicSubspace",
-function(epsilon, d, q, k)
+function(epsilon, d, q, k, overgroup...)
     local m, field, one, gens, linearGens, orthogonalGens, L, H_1or2,
-    OmegaGen, t, H_3or4, size, matrices, gamma, xi, eta, result;
+    OmegaGen, t, H_3or4, size, matrices, gamma, xi, eta, result, zeta,
+    BlockDiagonal, middle, extra, index;
 
     if epsilon = 0 then
 
@@ -734,14 +738,71 @@ function(epsilon, d, q, k)
     fi;
 
     result := MatrixGroupWithSize(field, gens, size);
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, StandardOrthogonalForm(epsilon, d, q).Q, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, StandardOrthogonalForm(epsilon, d, q).Q, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The stabilizer in the overgroup is a p-group extended by GL(k, q) x
+    # X(d - 2k, q), and by similarities, which scale the totally singular
+    # k-space and the middle nondegenerate (d - 2k)-space.
+    zeta := PrimitiveRoot(field);
+    BlockDiagonal := function(A, M, B)
+        local x;
+        x := IdentityMat(d, field);
+        x{[1..k]}{[1..k]} := A;
+        if d > 2 * k then
+            x{[k + 1..d - k]}{[k + 1..d - k]} := M;
+        fi;
+        x{[d - k + 1..d]}{[d - k + 1..d]} := B;
+        return x;
+    end;
+    if d > 2 * k then
+        middle := StandardGeneratorsOfOrthogonalGroup(epsilon, d - 2 * k, q);
+    else
+        middle := rec(D := []);
+    fi;
+    L := linearGens.L2;
+    extra := [];
+    index := 1;
+
+    # spinor norm det(L), a non-square
+    if IsOddInt(q) then
+        Add(extra, BlockDiagonal(L, IdentityMat(d - 2 * k, field), RotateMat(TransposedMat(L ^ -1))));
+        index := 2;
+    elif k < m then
+        Add(extra, BlockDiagonal(IdentityMat(k, field), middle.S, IdentityMat(k, field)));
+        index := 2;
+    fi;
+    # SO = GO for q even; for k = d / 2, elements of GO \ SO swap the two
+    # families of totally singular k-spaces
+    if overgroup in ["general", "normaliser"] and IsOddInt(q) and d > 2 * k then
+        Add(extra, BlockDiagonal(IdentityMat(k, field), middle.G, IdentityMat(k, field)));
+        index := 2 * index;
+    fi;
+    if overgroup = "normaliser" then
+        Add(extra, zeta * IdentityMat(d, field));
+        index := index * (q - 1) / Gcd(2, q - 1);
+        if IsOddInt(q) and IsEvenInt(d) then
+            # multiplier zeta
+            Add(extra, BlockDiagonal(zeta * IdentityMat(k, field), middle.D, IdentityMat(k, field)));
+            index := 2 * index;
+        fi;
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
 
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO, GO or CO instead, the
+# stabilizer of the subspace there.
 # Construction as in Lemma 4.3 of [HR10]
 BindGlobal("OmegaStabilizerOfNonDegenerateSubspace",
-function(epsilon, d, q, epsilon_0, k)
+function(epsilon, d, q, epsilon_0, k, overgroup...)
     local m, epsilon_1, epsilon_2, field, gens, orthogonalGens_1, orthogonalGens_2,
-    Q, squareDiscriminant, gen_1, gen_2, H, size, H_5, H_6, result;
+    Q, squareDiscriminant, gen_1, gen_2, H, size, H_5, H_6, result,
+    BlockDiagonal, extra, index;
 
     # All of the conditions below follow from the general rules of
     # orthogonal groups as well as Table 1 from [HR10], except we
@@ -906,15 +967,128 @@ function(epsilon, d, q, epsilon_0, k)
     fi;
 
     result := MatrixGroupWithSize(field, gens, size);
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # The stabilizer in GO is GO(epsilon_1, k, q) x GO(epsilon_2, d - k, q);
+    # a similarity needs one of the same multiplier on both summands.
+    BlockDiagonal := function(A, B)
+        local x;
+        x := IdentityMat(d, field);
+        x{[1..k]}{[1..k]} := A;
+        x{[k + 1..d]}{[k + 1..d]} := B;
+        return x;
+    end;
+    if k > 1 then
+        extra := [BlockDiagonal(orthogonalGens_1.S, IdentityMat(d - k, field))];
+    else
+        extra := [BlockDiagonal(IdentityMat(k, field), orthogonalGens_2.S)];
+    fi;
+    index := 2;
+    if overgroup in ["general", "normaliser"] and IsOddInt(q) then
+        Add(extra, BlockDiagonal(orthogonalGens_1.G, IdentityMat(d - k, field)));
+        index := 2 * index;
+    fi;
+    if overgroup = "normaliser" then
+        Add(extra, PrimitiveRoot(field) * IdentityMat(d, field));
+        index := index * (q - 1) / Gcd(2, q - 1);
+        if IsOddInt(q) and IsEvenInt(d) and IsEvenInt(k) then
+            # both of multiplier a primitive element
+            Add(extra, BlockDiagonal(orthogonalGens_1.D, orthogonalGens_2.D));
+            index := 2 * index;
+        fi;
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
 end);
 
+# For q even, return the lift of the element L of Sp(d - 2, q), preserving
+# the form AntidiagonalMat(d - 2, GF(q)), to an element of the stabilizer of
+# the vector w = (1, 0, ..., 0, 1) in GO(epsilon, d, q), for the quadratic form
+# Q = StandardOrthogonalForm(epsilon, d, q).Q with polar form F: the lift
+# induces L on w^perp / <w>.
+# Construction as in Lemma 4.4 of [HR10]
+BindGlobal("CM_LiftToStabilizerOfNonSingularVector",
+function(d, q, Q, F, L)
+    local field, one, zero, w, HStar, N, H, j, wj, matForLinSys,
+        rightSideForLinSys, particularSol, nullspace, basisVector, z, alpha;
+
+    field := GF(q);
+    one := One(field);
+    zero := Zero(field);
+    w := Concatenation([one], ListWithIdenticalEntries(d - 2, zero), [one]);
+
+    HStar := NullMat(d, d, field);
+    HStar{[2..d - 1]}{[2..d - 1]} := L;
+    N := Q + HStar * Q * TransposedMat(HStar);
+
+    # H will be the element of the subgroup to construct corresponding to
+    # the generator L of Sp(d - 2, q)
+    H := NullMat(d, d, field);
+
+    # The element L of Sp(d - 2, q) acts canonically on the quotient 
+    # <w, v_2, ..., v_{d - 1}> / <w>.
+    # To lift this action to the vector space <v_1, ..., v_d>, we construct
+    # an image wj for v_j, 2 <= j <= d - 1, with wj in (vj + <w>) * L and 
+    # wj * Q * wj^T = vj * Q * vj^T. 
+    for j in [2..d - 1] do
+        # It is a straightforward calculation to show that this does the job
+        wj := HStar[j] + RootFFE(field, N[j, j], 2) * w;
+        H[j] := wj;
+    od;
+
+    # Build a matrix with the wj^T in the first d - 2 columns and with w^T
+    # in the last column
+    matForLinSys := NullMat(d, d - 1, field);
+    matForLinSys{[1..d]}{[1..d - 2]} := TransposedMat(H{[2..d - 1]});
+    matForLinSys[1][d - 1] := one;
+    matForLinSys[d][d - 1] := one;
+
+    rightSideForLinSys := Concatenation(ListWithIdenticalEntries(d - 2, zero), 
+                                        [one]);
+
+    # We want a vector z with z * F * wj^T = 0 for all j and z * F * w^T = 1,
+    # i.e. we need z * F * matForLinSys = rightSideForLinSys.
+    particularSol := SolutionMat(F * matForLinSys, rightSideForLinSys);
+    nullspace := NullspaceMat(F * matForLinSys);
+
+    # We need z to not be in <w, v_2, ..., v_{d - 1}>, i.e. z[1] not equal
+    # to z[d].
+    if particularSol[1] <> particularSol[d] then
+        z := particularSol;
+    else
+        for basisVector in nullspace do
+            if basisVector[1] <> basisVector[d] then
+                z := particularSol + basisVector;
+                break;
+            fi;
+        od;
+    fi;
+
+    if not IsBound(z) then
+        ErrorNoReturn("This should not have happened");
+    fi;
+
+
+    alpha := SolveQuadraticEquation(field, one, one, z * Q * z);
+    # Now we can choose images for v_1, v_d
+    H[d] := z + alpha * w;
+    H[1] := (z + alpha * w) + w;
+
+    return H;
+end);
+
+# With <overgroup> "special", "general" or "normaliser" (see
+# CM_OvergroupArgument), return its normaliser in SO = GO or CO instead, the
+# stabilizer of the line spanned by the vector there.
 # Construction as in Lemma 4.4 of [HR10]
 BindGlobal("OmegaStabilizerOfNonSingularVector",
-function(epsilon, d, q)
-    local field, one, zero, standardForm, F, Q, w, L, HStar, N, H, j, wj,
-        matForLinSys, rightSideForLinSys, particularSol, nullspace, basisVector, z,
-        alpha, gens, result;
+function(epsilon, d, q, overgroup...)
+    local field, one, zero, standardForm, F, Q, w, L, H, gens, result, extra,
+        index;
     
     if not epsilon in [-1, 1] then
         ErrorNoReturn("<epsilon> must be 1 or -1");
@@ -944,62 +1118,7 @@ function(epsilon, d, q)
                                                            "S", 
                                                            AntidiagonalMat(d - 2, field),
                                                            field)) do
-        HStar := NullMat(d, d, field);
-        HStar{[2..d - 1]}{[2..d - 1]} := L;
-        N := Q + HStar * Q * TransposedMat(HStar);
-
-        # H will be the element of the subgroup to construct corresponding to
-        # the generator L of Sp(d - 2, q)
-        H := NullMat(d, d, field);
-
-        # The element L of Sp(d - 2, q) acts canonically on the quotient 
-        # <w, v_2, ..., v_{d - 1}> / <w>.
-        # To lift this action to the vector space <v_1, ..., v_d>, we construct
-        # an image wj for v_j, 2 <= j <= d - 1, with wj in (vj + <w>) * L and 
-        # wj * Q * wj^T = vj * Q * vj^T. 
-        for j in [2..d - 1] do
-            # It is a straightforward calculation to show that this does the job
-            wj := HStar[j] + RootFFE(field, N[j, j], 2) * w;
-            H[j] := wj;
-        od;
-
-        # Build a matrix with the wj^T in the first d - 2 columns and with w^T
-        # in the last column
-        matForLinSys := NullMat(d, d - 1, field);
-        matForLinSys{[1..d]}{[1..d - 2]} := TransposedMat(H{[2..d - 1]});
-        matForLinSys[1][d - 1] := one;
-        matForLinSys[d][d - 1] := one;
-
-        rightSideForLinSys := Concatenation(ListWithIdenticalEntries(d - 2, zero), 
-                                            [one]);
-
-        # We want a vector z with z * F * wj^T = 0 for all j and z * F * w^T = 1,
-        # i.e. we need z * F * matForLinSys = rightSideForLinSys.
-        particularSol := SolutionMat(F * matForLinSys, rightSideForLinSys);
-        nullspace := NullspaceMat(F * matForLinSys);
-
-        # We need z to not be in <w, v_2, ..., v_{d - 1}>, i.e. z[1] not equal
-        # to z[d].
-        if particularSol[1] <> particularSol[d] then
-            z := particularSol;
-        else
-            for basisVector in nullspace do
-                if basisVector[1] <> basisVector[d] then
-                    z := particularSol + basisVector;
-                    break;
-                fi;
-            od;
-        fi;
-
-        if not IsBound(z) then
-            ErrorNoReturn("This should not have happened");
-        fi;
-
-
-        alpha := SolveQuadraticEquation(field, one, one, z * Q * z);
-        # Now we can choose images for v_1, v_d
-        H[d] := z + alpha * w;
-        H[1] := (z + alpha * w) + w;
+        H := CM_LiftToStabilizerOfNonSingularVector(d, q, Q, F, L);
 
         # Adjust the spinor norm of H to be 1 by adding a reflection in w if
         # necessary
@@ -1012,5 +1131,199 @@ function(epsilon, d, q)
 
     # Size according to Table 2.3 of [BHR13]
     result := MatrixGroupWithSize(field, gens, SizeSp(d - 2, q));
-    return CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    result := CM_ConjugateToGAPOrthogonalForm(result, epsilon, Q, field);
+    overgroup := CM_OvergroupArgument(overgroup);
+    if overgroup = fail then
+        return result;
+    fi;
+
+    # the reflection in w is not in Omega; a similarity fixing <w> is a
+    # scalar times an isometry, since its multiplier is a square
+    extra := [ReflectionMatrix(d, q, Q, "Q", w)];
+    index := 2;
+    if overgroup = "normaliser" then
+        Add(extra, PrimitiveRoot(field) * IdentityMat(d, field));
+        index := index * (q - 1);
+    fi;
+
+    return CM_OrthogonalOvergroup(result, extra, index, overgroup);
+end);
+
+# The reducible novelties of Omega+(8, q), maximal only in extensions by
+# triality, cf. Table 8.50 of [BHR13]. Each function returns the stabilizer
+# in Omega+(8, q), or with <overgroup> "special", "general" or "normaliser"
+# (see CM_OvergroupArgument) in SO, GO or CO, of the configuration named.
+
+# Return isometries of StandardOrthogonalForm(1, 8, q).Q, with basis e_1, ...,
+# e_4, f_4, ..., f_1, generating the stabilizer in GO+(8, q) of the totally
+# singular 4-space U = <e_1, ..., e_4> and of a flag in U, given by the
+# generators <L> of its stabilizer in GL(4, q).
+BindGlobal("CM_OmegaPlus8ParabolicIsometries",
+function(q, L)
+    local field, one, result, A, x, i, j;
+
+    field := GF(q);
+    one := One(field);
+    result := [];
+    for A in L do
+        x := IdentityMat(8, field);
+        x{[1..4]}{[1..4]} := A;
+        x{[5..8]}{[5..8]} := RotateMat(TransposedMat(A ^ -1));
+        Add(result, x);
+    od;
+
+    # the unipotent radical: f_j -> f_j + e_i and f_i -> f_i - e_j
+    for i in [1..4] do
+        for j in [i + 1..4] do
+            x := IdentityMat(8, field);
+            x[9 - j, i] := one;
+            x[9 - i, j] := -one;
+            Add(result, x);
+        od;
+    od;
+
+    return result;
+end);
+
+# P_{1, 3, 4}: a totally singular 1-space in a totally singular 3-space.
+# Magma's KlLine4.
+BindGlobal("OmegaPlus8StabilizerOfIsotropicPointInPlane",
+function(q, overgroup...)
+    local field, zeta, L, isometries, swap, size;
+
+    field := GF(q);
+    zeta := PrimitiveRoot(field);
+    # the stabilizer of <e_1> < <e_1, e_2, e_3> in GL(4, q)
+    L := List(GeneratorsOfGroup(GL(2, q)), function(g)
+                                               local x;
+                                               x := IdentityMat(4, field);
+                                               x{[2, 3]}{[2, 3]} := g;
+                                               return x;
+                                           end);
+    Append(L, [DiagonalMat([zeta, zeta ^ 0, zeta ^ 0, zeta ^ 0]),
+               DiagonalMat([zeta ^ 0, zeta ^ 0, zeta ^ 0, zeta]),
+               IdentityMat(4, field) + SquareSingleEntryMatrix(field, 4, 2, 1),
+               IdentityMat(4, field) + SquareSingleEntryMatrix(field, 4, 4, 3)]);
+    isometries := CM_OmegaPlus8ParabolicIsometries(q, L);
+    # e_4 <-> f_4 swaps the two totally singular 4-spaces containing the
+    # 3-space
+    swap := PermutationMat((4, 5), 8, field);
+    Add(isometries, swap);
+    size := q ^ 11 * (q - 1) ^ 2 * SizeGL(2, q) * 2;
+
+    return CM_OrthogonalSubgroupOfIsometries(1, 8, q, StandardOrthogonalForm(1, 8, q).Q,
+                                              isometries, size,
+                                              DiagonalMat(Concatenation(ListWithIdenticalEntries(4, zeta),
+                                                                        ListWithIdenticalEntries(4, zeta ^ 0))),
+                                              CM_OvergroupArgument(overgroup));
+end);
+
+# P_{1, 4}: a totally singular 1-space in a totally singular 4-space; the
+# two Omega-classes correspond to the two families of 4-spaces.
+# Magma's KlLine7.
+BindGlobal("OmegaPlus8StabilizerOfIsotropicPointInSolid",
+function(q, overgroup...)
+    local field, zeta, L, size;
+
+    field := GF(q);
+    zeta := PrimitiveRoot(field);
+    # the stabilizer of <e_1> in GL(4, q)
+    L := List(GeneratorsOfGroup(GL(3, q)), function(g)
+                                               local x;
+                                               x := IdentityMat(4, field);
+                                               x{[2..4]}{[2..4]} := g;
+                                               return x;
+                                           end);
+    Append(L, [DiagonalMat([zeta, zeta ^ 0, zeta ^ 0, zeta ^ 0]),
+               IdentityMat(4, field) + SquareSingleEntryMatrix(field, 4, 2, 1)]);
+    size := q ^ 9 * (q - 1) * SizeGL(3, q);
+
+    return CM_OrthogonalSubgroupOfIsometries(1, 8, q, StandardOrthogonalForm(1, 8, q).Q,
+                                              CM_OmegaPlus8ParabolicIsometries(q, L), size,
+                                              DiagonalMat(Concatenation(ListWithIdenticalEntries(4, zeta),
+                                                                        ListWithIdenticalEntries(4, zeta ^ 0))),
+                                              CM_OvergroupArgument(overgroup));
+end);
+
+# G_2(q), stabilizing a nonsingular vector, of which G_2(q) < Omega(7, q) for
+# q odd, resp. G_2(q) < Sp(6, q) for q even, is the stabilizer in Omega.
+# Magma's KlLine15.
+BindGlobal("OmegaPlus8G2",
+function(q, overgroup...)
+    local field, one, zeta, sizeG2, G, F, c, isometries, Q, standardForm, M, w;
+
+    field := GF(q);
+    one := One(field);
+    zeta := PrimitiveRoot(field);
+    sizeG2 := q ^ 6 * (q ^ 6 - 1) * (q ^ 2 - 1);
+
+    if IsOddInt(q) then
+        # G_2(q) x <-I_7> on a 7-space, and <-1> on its complement
+        G := ConjugateToStandardForm(ChevalleyG(q), "O", field);
+        F := NullMat(8, 8, field);
+        F{[1..7]}{[1..7]} := InvariantBilinearForm(G).matrix;
+        for c in [one, zeta] do
+            F[8, 8] := c;
+            if WittIndex(BilinearFormByMatrix(F, field)) = 4 then
+                break;
+            fi;
+        od;
+        isometries := List(GeneratorsOfGroup(G), g -> DirectSumMat([g, [[one]]]));
+        Append(isometries, [DirectSumMat([-IdentityMat(7, field), [[one]]]),
+                            DirectSumMat([IdentityMat(7, field), [[-one]]])]);
+        return CM_OrthogonalSubgroupOfIsometries(1, 8, q, BilinearToQuadraticForm(F),
+                                                  isometries, 4 * sizeG2, fail,
+                                                  CM_OvergroupArgument(overgroup));
+    fi;
+
+    # the action of G_2(q) on w ^ perp / <w>, and the reflection in w
+    M := GModuleByMats(GeneratorsOfGroup(ChevalleyG(q)), field);
+    G := Group(MTX.Generators(First(List(MTX.CollectedFactors(M), c -> c[1]),
+                                    c -> MTX.Dimension(c) = 6)));
+    G := ConjugateToSesquilinearForm(G, "S", AntidiagonalMat(6, field), field);
+    standardForm := StandardOrthogonalForm(1, 8, q);
+    Q := standardForm.Q;
+    F := standardForm.F;
+    w := Concatenation([one], ListWithIdenticalEntries(6, Zero(field)), [one]);
+    isometries := List(GeneratorsOfGroup(G), L -> CM_LiftToStabilizerOfNonSingularVector(8, q, Q, F, L));
+    Add(isometries, ReflectionMatrix(8, q, Q, "Q", w));
+
+    return CM_OrthogonalSubgroupOfIsometries(1, 8, q, Q, isometries, 2 * sizeG2, fail,
+                                              CM_OvergroupArgument(overgroup));
+end);
+
+# (Omega+(2, q) x GL(3, q) / d).[2d], q >= 3, d = (2, q - 1): a nondegenerate
+# 2-space of plus type and a pair of complementary totally singular 3-spaces
+# of its complement.
+# Magma's KlLine22.
+BindGlobal("OmegaPlus8StabilizerOfPlusLineAndPlanes",
+function(q, overgroup...)
+    local field, zeta, Q, orthogonalGens, isometries, A, x, similarity;
+
+    field := GF(q);
+    zeta := PrimitiveRoot(field);
+    Q := NullMat(8, 8, field);
+    Q{[1, 2]}{[1, 2]} := StandardOrthogonalForm(1, 2, q).Q;
+    Q{[3..8]}{[3..8]} := StandardOrthogonalForm(1, 6, q).Q;
+
+    orthogonalGens := StandardGeneratorsOfOrthogonalGroup(1, 2, q);
+    isometries := List(Concatenation(orthogonalGens.generatorsOfOmega,
+                                     [orthogonalGens.S, orthogonalGens.G]),
+                       g -> DirectSumMat([g, IdentityMat(6, field)]));
+    for A in GeneratorsOfGroup(GL(3, q)) do
+        x := DirectSumMat([IdentityMat(2, field), A, RotateMat(TransposedMat(A ^ -1))]);
+        Add(isometries, x);
+    od;
+    Add(isometries, DirectSumMat([IdentityMat(2, field), AntidiagonalMat(6, field)]));
+
+    similarity := fail;
+    if IsOddInt(q) then
+        similarity := DirectSumMat([orthogonalGens.D,
+                                      DiagonalMat(Concatenation(ListWithIdenticalEntries(3, zeta),
+                                                                ListWithIdenticalEntries(3, zeta ^ 0)))]);
+    fi;
+
+    return CM_OrthogonalSubgroupOfIsometries(1, 8, q, Q, isometries,
+                                              SizeGO(1, 2, q) * SizeGL(3, q) * 2, similarity,
+                                              CM_OvergroupArgument(overgroup));
 end);

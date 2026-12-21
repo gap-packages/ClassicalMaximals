@@ -135,6 +135,26 @@ Error, <epsilon_0> must be in [-1, 0, 1]
 gap> SubfieldOmega(-1, 8, 3, 2, 1, 1);
 Error, <epsilon_0> ^ (<e> / <f>) must be equal to <epsilon>
 
+# Overgroup options of the orthogonal constructions, on small cases, since
+# CheckNormalises tests membership
+gap> CheckOmegaOvergroups := function(type, n, q, construction, arguments)
+>   local G, option;
+>   G := CallFuncList(construction, arguments);
+>   for option in CM_OvergroupOptions do
+>     CheckOvergroupConstruction(type, n, q, option, G,
+>                                CallFuncList(construction, Concatenation(arguments, [option])));
+>   od;
+> end;;
+gap> CheckOmegaOvergroups("O", 3, 25, SubfieldOmega, [0, 3, 5, 2, 1, 0]);
+gap> CheckOmegaOvergroups("O", 3, 27, SubfieldOmega, [0, 3, 3, 3, 1, 0]);
+gap> CheckOmegaOvergroups("O-", 6, 8, SubfieldOmega, [-1, 6, 2, 3, 1, -1]);
+gap> CheckOmegaOvergroups("O+", 6, 4, SubfieldOmega, [1, 6, 2, 2, 1, -1]);
+gap> CheckOmegaOvergroups("O+", 6, 9, SubfieldOmega, [1, 6, 3, 2, 1, 1]);
+gap> CheckOmegaOvergroups("O+", 6, 9, SubfieldOmega, [1, 6, 3, 2, 1, -1]);
+gap> CheckOmegaOvergroups("O+", 6, 25, SubfieldOmega, [1, 6, 5, 2, 1, 1]);
+gap> CheckOmegaOvergroups("O+", 6, 25, SubfieldOmega, [1, 6, 5, 2, 1, -1]);
+gap> CheckOmegaOvergroups("O+", 6, 27, SubfieldOmega, [1, 6, 3, 3, 1, 1]);
+
 #
 gap> SetInfoLevel(InfoOrb, oldOrbInfoLevel);
 gap> STOP_TEST("SubfieldMatrixGroups.tst", 0);
