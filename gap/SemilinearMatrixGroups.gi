@@ -158,11 +158,13 @@ end);
 # subgroup of <M>SL(n, q)</M>.) Note that this means <A>s</A> must be a divisor 
 # of <A>n</A>. We further demand that <A>s</A> be a prime number, i.e. <M>F'</M> 
 # is a prime extension of <M>F</M>.
+# With <overgroup> "general" or "normaliser" (see CM_OvergroupArgument),
+# return its normaliser Gamma L(n / s, q ^ s) in GL(n, q).
 # Construction as in Proposition 6.3 of [HR05]
 BindGlobal("GammaLMeetSL",
-function(n, q, s)
+function(n, q, s, overgroup...)
     local F, As, Bs, Cs, Fs, m, gammaL1, zeta, AandB, C, D, DBlock, ZBlock, i,
-    range, size;
+    range, size, gens, A;
     if n mod s <> 0 or not IsPrime(s) then
         ErrorNoReturn("<s> must be prime and a divisor of <n>");
     fi;
@@ -185,35 +187,43 @@ function(n, q, s)
 
     if m = 1 then
         if n mod 2 = 1 then
-            return MatrixGroupWithSize(F, [Bs, Cs], size);
+            gens := [Bs, Cs];
         elif q mod 2 = 1 then
             Fs := (As ^ QuoInt(q - 1, 2)) * Bs;
-            return MatrixGroupWithSize(F, [Cs, Fs], size);
+            gens := [Cs, Fs];
         # n = s = 2 and q even
         else
             # In characteristic 2 we have det(Bs) = -1 = 1.
-            return MatrixGroupWithSize(F, [Bs, Cs], size);
+            gens := [Bs, Cs];
         fi;
-    fi;
-
-    zeta := PrimitiveRoot(GF(q ^ s));
-    AandB := List(GeneratorsOfGroup(SL(m, q ^ s)), g -> MapGammaLToGL(g, As, zeta));
-    C := IdentityMat(n, F);
-    C{[1..s]}{[1..s]} := Cs;
-    D := IdentityMat(n, F);
-    # The determinant of D might be -1. In these cases, adjust D.
-    if s = 2 and IsOddInt(m) and IsOddInt(q) then
-        ZBlock := As ^ QuoInt(q - 1, 2);
-        DBlock := ZBlock * Bs;
     else
-        DBlock := Bs;
+        zeta := PrimitiveRoot(GF(q ^ s));
+        AandB := List(GeneratorsOfGroup(SL(m, q ^ s)), g -> MapGammaLToGL(g, As, zeta));
+        C := IdentityMat(n, F);
+        C{[1..s]}{[1..s]} := Cs;
+        D := IdentityMat(n, F);
+        # The determinant of D might be -1. In these cases, adjust D.
+        if s = 2 and IsOddInt(m) and IsOddInt(q) then
+            ZBlock := As ^ QuoInt(q - 1, 2);
+            DBlock := ZBlock * Bs;
+        else
+            DBlock := Bs;
+        fi;
+        for i in [0..m - 1] do
+            range := [i * s + 1..(i + 1) * s];
+            D{range}{range} := DBlock;
+        od;
+        gens := Concatenation(AandB, [C, D]);
     fi;
-    for i in [0..m - 1] do
-        range := [i * s + 1..(i + 1) * s];
-        D{range}{range} := DBlock;
-    od;
 
-    return MatrixGroupWithSize(F, Concatenation(AandB, [C, D]), size);
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        # the image of diag(w, 1, ..., 1) in GL(m, q ^ s), of determinant
+        # det(As), a primitive element of GF(q)
+        A := IdentityMat(n, F);
+        A{[1..s]}{[1..s]} := As;
+        return MatrixGroupWithSize(F, Concatenation(gens, [A]), size * (q - 1));
+    fi;
+    return MatrixGroupWithSize(F, gens, size);
 end);
 
 # For a sesquilinear form beta on the vector space GF(q ^ s) ^ (d / s) given 

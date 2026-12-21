@@ -41,13 +41,22 @@
 ###############################################################################     
 
 
+# With <overgroup> "general" or "normaliser" (see CM_OvergroupArgument),
+# return the normaliser GL(m, q) tensor-wreath S_t in GL(m ^ t, q).
 # Construction as in Proposition 10.2 of [HR05]
 BindGlobal("TensorInducedDecompositionStabilizerInSL",
-function(m, t, q)
+function(m, t, q, overgroup...)
     local F, gensOfSLm, I, D, C, generatorsOfHInSL, i, H, E, U, S, zeta, mu,
     size, scalingMatrix, d, generator;
     if not t > 1 or not m > 1 then
         ErrorNoReturn("<t> must be greater than 1 and <m> must be greater than 1");
+    fi;
+
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        # the kernel of GL(m, q) ^ t -> GL(m ^ t, q) has order (q - 1) ^ (t - 1)
+        return MatrixGroupWithSize(GF(q),
+                                   GeneratorsOfGroup(TensorWreathProduct(GL(m, q), SymmetricGroup(t))),
+                                   Size(GL(m, q)) ^ t / (q - 1) ^ (t - 1) * Factorial(t));
     fi;
 
     F := GF(q);

@@ -350,6 +350,15 @@ CheckNormalises := function(N, H)
   fi;
 end;
 
+# Verify the result N of a construction with the argument <option> against
+# the result G without it: N lies in the overgroup X of <option>, has the
+# right stored size and normalises G.
+CheckOvergroupConstruction := function(type, n, q, option, G, N)
+  CheckIsSubsetOvergroup(type, n, q, option, N);
+  CheckSize(N);
+  CheckNormalises(N, G);
+end;
+
 # Compare the orders of the groups in L with the sorted list <expected>,
 # e.g. Magma's orders for the same call.
 CheckOrders := function(L, expected)

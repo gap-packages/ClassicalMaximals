@@ -1064,6 +1064,18 @@ gap> NrCheckedMaximals("L", 11, 13, rec( all := false ));
 gap> NrCheckedMaximals("L", 12, 13, rec( all := false ));
 20
 
+# Overgroup options for type L, classes C1-C8
+gap> NrCheckedOvergroupMaximals("L", 2, 19, rec(classes := [1..8], general := true), true);
+3
+gap> NrCheckedOvergroupMaximals("L", 3, 4, rec(classes := [1..8], general := true), true);
+6
+gap> NrCheckedOvergroupMaximals("L", 3, 7, rec(classes := [1..8], general := true), true);
+8
+gap> NrCheckedOvergroupMaximals("L", 4, 5, rec(classes := [1..8], normaliser := true), true);
+13
+gap> NrCheckedOvergroupMaximals("L", 4, 9, rec(classes := [1..8], general := true, all := false), true);
+10
+
 #
 gap> NrCheckedMaximals("U", 3, 5, rec( all := false ));
 4

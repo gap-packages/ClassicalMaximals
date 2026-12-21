@@ -1,10 +1,12 @@
 # Return the subgroup of <M>SL(n, q)</M> stabilizing the
 # <A>k</A>-dimensional subspace of <M>F^n</M>, where <C>F := GF(q)</C>,
 # consisting of all vectors whose first <C>n-k</C> entries are zero.
+# With <overgroup> "general" or "normaliser" (see CM_OvergroupArgument),
+# return its normaliser in GL(n, q), the stabilizer in GL(n, q).
 # Construction as in Proposition 4.1 of [HR05]
 BindGlobal("SLStabilizerOfSubspace",
-function(n, q, k)
-    local F, A5, dirProd, z, T, size;
+function(n, q, k, overgroup...)
+    local F, A5, dirProd, z, T, gens, size;
     F := GF(q);
     z := PrimitiveRoot(F);
     A5 := DiagonalMat(
@@ -12,9 +14,13 @@ function(n, q, k)
     );
     dirProd := MatDirectProduct(SL(n - k, q), SL(k, q));
     T := IdentityMat(n, F) + SquareSingleEntryMatrix(F, n, 1, n - k + 1);
+    gens := Concatenation([A5], GeneratorsOfGroup(dirProd), [T]);
     # Size according to Table 2.3 of [BHR13]
     size := q ^ (k * (n - k)) * SizeSL(k, q) * SizeSL(n - k, q) * (q - 1);
-    return MatrixGroupWithSize(F, Concatenation([A5], GeneratorsOfGroup(dirProd), [T]), size);
+    if CM_OvergroupArgument(overgroup) in ["general", "normaliser"] then
+        return MatrixGroupWithSize(F, Concatenation(gens, [GLMinusSL(n, q)]), size * (q - 1));
+    fi;
+    return MatrixGroupWithSize(F, gens, size);
 end);
 
 # Construction as in Proposition 4.5 of [HR05]
