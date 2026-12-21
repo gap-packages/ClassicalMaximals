@@ -68,22 +68,58 @@ function(S, C, r)
     return Concatenation([S], List([1..r - 1], i -> CM_ConjugateWithForms(S, C ^ i)));
 end);
 
-# Options that only the C9 constructions read; C1-C8 would silently return
-# their ordinary maximal subgroups instead.
-BindGlobal("CM_C9OnlyOptions", ["novelties", "special", "general", "normaliser"]);
+# Options that not every class implements; a class without them would
+# silently return its ordinary maximal subgroups instead.
+BindGlobal("CM_ClassRestrictedOptions", ["novelties", "special", "general", "normaliser"]);
 
-BindGlobal("CM_CheckC9OnlyOptions",
-function(opts)
+# <implemented> maps each of CM_ClassRestrictedOptions to the classes
+# implementing it for one type.
+BindGlobal("CM_CheckImplementedOptions",
+function(opts, implemented)
     local name;
 
-    if IsSubset([9], opts.classes) then
-        return;
-    fi;
-    for name in CM_C9OnlyOptions do
-        if IsBound(opts.(name)) and opts.(name) then
-            ErrorNoReturn("option <", name, "> is implemented only for class C9");
+    for name in CM_ClassRestrictedOptions do
+        if not IsBound(opts.(name)) or not opts.(name) then
+            continue;
+        fi;
+        if not IsSubset(implemented.(name), opts.classes) then
+            ErrorNoReturn("option <", name, "> is implemented only for classes ",
+                          implemented.(name));
         fi;
     od;
+end);
+
+BindGlobal("CM_OvergroupOptions", ["special", "general", "normaliser"]);
+
+# Return |X : G| for the quasisimple group G of <type> (as for
+# ClassicalMaximalsGeneric) and the group X of the option <option>: SO for
+# "special", GL, GU or GO for "general", the conformal group for
+# "normaliser". As in Magma, each option implies the ones before it, so an
+# option without effect for <type> gives the X of the one before it.
+#
+# The normaliser in X of a subgroup H of G with N_G(H) = H then has order
+# |H| * |X : G| / c, where c is the number of G-classes that X fuses with
+# the class of H.
+BindGlobal("CM_OvergroupIndex",
+function(type, n, q, option)
+    local indices;
+
+    if type = "L" then
+        indices := [1, q - 1, q - 1];
+    elif type = "U" then
+        indices := [1, q + 1, q ^ 2 - 1];
+    elif type = "S" then
+        indices := [1, 1, q - 1];
+    elif IsOddInt(n) then
+        # GO = SO x <-I>; a scalar a has multiplier a ^ 2
+        indices := [2, 4, 2 * (q - 1)];
+    elif IsOddInt(q) then
+        indices := [2, 4, 4 * (q - 1)];
+    else
+        # SO = GO in characteristic 2
+        indices := [2, 2, 2 * (q - 1)];
+    fi;
+    return indices[Position(CM_OvergroupOptions, option)];
 end);
 
 InstallGlobalFunction(ClassicalMaximalsGeneric,
@@ -1258,7 +1294,9 @@ function(n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
-    CM_CheckC9OnlyOptions(opts);
+    # classes implementing each option; special has no effect for SL
+    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [1..9],
+                                         general := [9], normaliser := [9]));
 
     maximalSubgroups := [];
 
@@ -2501,7 +2539,9 @@ function(n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
-    CM_CheckC9OnlyOptions(opts);
+    # classes implementing each option; special has no effect for SU
+    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [1..9],
+                                         general := [9], normaliser := [9]));
 
     if n < 3 then
         Error("<n> must be at least 3 in case 'U' since",
@@ -3429,7 +3469,10 @@ function(n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
-    CM_CheckC9OnlyOptions(opts);
+    # classes implementing each option; special and general have no effect
+    # for Sp
+    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [1..9],
+                                         general := [1..9], normaliser := [9]));
 
     if n < 4 then
         Error("<n> must be at least 4 in case 'S' since",
@@ -5383,7 +5426,9 @@ function(epsilon, n, q, opts...)
     if not IsSubset([1..9], opts.classes) then
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
-    CM_CheckC9OnlyOptions(opts);
+    # classes implementing each option
+    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [9],
+                                         general := [9], normaliser := [9]));
 
     if epsilon = 0 and IsEvenInt(n) then
         ErrorNoReturn("Degree must be odd for type 'O'");
