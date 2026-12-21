@@ -29,6 +29,10 @@ gap> TestUnitarySubfieldSU := function(n, p, e, f)
 >   G := UnitarySubfieldSU(n, p, e, f);
 >   Assert(0, IsSubset(SU(n, p ^ e), GeneratorsOfGroup(G)));
 >   CheckSize(G);
+>   CheckOvergroupConstruction("U", n, p ^ e, "general", G,
+>                              UnitarySubfieldSU(n, p, e, f, "general"));
+>   CheckOvergroupConstruction("U", n, p ^ e, "normaliser", G,
+>                              UnitarySubfieldSU(n, p, e, f, "normaliser"));
 > end;;
 gap> TestUnitarySubfieldSU(2, 3, 6, 2);
 gap> TestUnitarySubfieldSU(3, 7, 3, 1);
@@ -48,6 +52,8 @@ gap> TestSymplecticSubfieldSU := function(n, q)
 >   G := SymplecticSubfieldSU(n, q);
 >   CheckIsSubsetSU(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("U", n, q, "general", G, SymplecticSubfieldSU(n, q, "general"));
+>   CheckOvergroupConstruction("U", n, q, "normaliser", G, SymplecticSubfieldSU(n, q, "normaliser"));
 > end;;
 gap> TestSymplecticSubfieldSU(4, 5);
 gap> TestSymplecticSubfieldSU(2, 4);
@@ -64,6 +70,10 @@ gap> TestOrthogonalSubfieldSU := function(epsilon, n, q)
 >   G := OrthogonalSubfieldSU(epsilon, n, q);
 >   CheckIsSubsetSU(n, q, G);
 >   CheckSize(G);
+>   CheckOvergroupConstruction("U", n, q, "general", G,
+>                              OrthogonalSubfieldSU(epsilon, n, q, "general"));
+>   CheckOvergroupConstruction("U", n, q, "normaliser", G,
+>                              OrthogonalSubfieldSU(epsilon, n, q, "normaliser"));
 > end;;
 gap> TestOrthogonalSubfieldSU(0, 3, 5);
 gap> TestOrthogonalSubfieldSU(0, 5, 3);

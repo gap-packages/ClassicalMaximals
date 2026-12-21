@@ -1542,17 +1542,22 @@ end);
 
 BindGlobal("C1SubgroupsSpecialUnitaryGroupGeneric",
 function(n, q, opts...)
-    local result;
+    local result, overgroup;
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
     # type P_k subgroups
-    result := List([1..QuoInt(n, 2)], k -> SUStabilizerOfIsotropicSubspace(n, q, k));
+    result := List([1..QuoInt(n, 2)], k -> SUStabilizerOfIsotropicSubspace(n, q, k, overgroup));
     # type GU(k, q) _|_ GU(n - k, q) subgroups
-    Append(result, List([1..QuoCeil(n, 2) - 1], k -> SUStabilizerOfNonDegenerateSubspace(n, q, k)));
+    Append(result, List([1..QuoCeil(n, 2) - 1],
+                        k -> SUStabilizerOfNonDegenerateSubspace(n, q, k, overgroup)));
     return result;
 end);
 
 BindGlobal("C2SubgroupsSpecialUnitaryGroupGeneric",
 function(n, q, opts...)
-    local divisorListOfn, result;
+    local divisorListOfn, result, overgroup;
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
  
     divisorListOfn := List(DivisorsInt(n));
     Remove(divisorListOfn, 1);
@@ -1563,10 +1568,10 @@ function(n, q, opts...)
     fi;
 
     # type GU(m, q) Wr Sym(t) subgroups 
-    result := List(divisorListOfn, t -> SUNonDegenerateImprimitives(n, q, t));
+    result := List(divisorListOfn, t -> SUNonDegenerateImprimitives(n, q, t, overgroup));
     # type GL(n / 2, q ^ 2).2 subgroups
     if IsEvenInt(n) then
-        Add(result, SUIsotropicImprimitives(n, q));
+        Add(result, SUIsotropicImprimitives(n, q, overgroup));
     fi;
 
     return result;
@@ -1574,8 +1579,11 @@ end);
 
 BindGlobal("C3SubgroupsSpecialUnitaryGroupGeneric",
 function(n, q, opts...)
+    local overgroup;
+    if Length(opts) = 0 then opts := rec(); else opts := opts[1]; fi;
+    overgroup := CM_OvergroupOption(opts);
     return List(Filtered(PrimeDivisors(n), IsOddInt), 
-                s -> GammaLMeetSU(n, q, s));
+                s -> GammaLMeetSU(n, q, s, overgroup));
 end);
 
 BindGlobal("C4SubgroupsSpecialUnitaryGroupGeneric",
@@ -1597,7 +1605,8 @@ function(n, q, opts...)
     
     generatorGUMinusSU := GUMinusSU(n, q);
     for n1 in divisorListOfn do
-        tensorProductSubgroup := TensorProductStabilizerInSU(n1, QuoInt(n, n1), q);
+        tensorProductSubgroup := TensorProductStabilizerInSU(n1, QuoInt(n, n1), q,
+                                                             CM_OvergroupOption(opts));
         # Cf. Tables 3.5.B and 3.5.G in [KL90]
         if all then
             numberOfConjugates := Gcd([q + 1, n1, QuoInt(n, n1)]);
@@ -1633,7 +1642,7 @@ function(n, q, opts...)
             continue;
         fi;
         f := QuoInt(e, degreeOfExtension);
-        subfieldGroup := UnitarySubfieldSU(n, p, e, f);
+        subfieldGroup := UnitarySubfieldSU(n, p, e, f, CM_OvergroupOption(opts));
         # Cf. Tables 3.5.B and 3.5.G in [KL90]
         if all then
             numberOfConjugates := Gcd(n, QuoInt(q + 1, p ^ f + 1));
@@ -1648,7 +1657,7 @@ function(n, q, opts...)
     # type GO subgroups
     if IsOddInt(q) then
         if IsOddInt(n) then 
-            subfieldGroup := OrthogonalSubfieldSU(0, n, q);
+            subfieldGroup := OrthogonalSubfieldSU(0, n, q, CM_OvergroupOption(opts));
             # Cf. Tables 3.5.B and 3.5.G in [KL90]
             if all then
                 numberOfConjugates := Gcd(n, q + 1);
@@ -1667,7 +1676,7 @@ function(n, q, opts...)
             fi;
             for epsilon in [-1, 1] do
                 if n = 4 and q = 3 and epsilon = 1 then continue; fi;  # only type GO-
-                subfieldGroup := OrthogonalSubfieldSU(epsilon, n, q);
+                subfieldGroup := OrthogonalSubfieldSU(epsilon, n, q, CM_OvergroupOption(opts));
                 Append(result, ConjugatesInGeneralGroup(subfieldGroup,
                                                         generatorGUMinusSU,
                                                         numberOfConjugates));
@@ -1677,7 +1686,7 @@ function(n, q, opts...)
 
     # type Sp subgroups
     if IsEvenInt(n) then
-        subfieldGroup := SymplecticSubfieldSU(n, q);
+        subfieldGroup := SymplecticSubfieldSU(n, q, CM_OvergroupOption(opts));
         # Cf. Tables 3.5.B and 3.5.G in [KL90]
         if all then
             numberOfConjugates := Gcd(QuoInt(n, 2), q + 1);
@@ -1716,7 +1725,8 @@ function(n, q, opts...)
     # Cf. Table 4.6.B and the corresponding definition in [KL90]
     if IsOddInt(r) then
         if 2 * e = OrderMod(p, r) then
-            extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSU(r, m, q);
+            extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSU(r, m, q,
+                                                                         CM_OvergroupOption(opts));
             # Cf. Tables 3.5.B and 3.5.G in [KL90]
             if all then
                 numberOfConjugates := Gcd(n, q + 1);
@@ -1733,7 +1743,8 @@ function(n, q, opts...)
     elif m >= 2 then
         # n = 2 ^ m >= 4
         if e = 1 and 2 * e = OrderMod(p, 4) then
-            extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSU(2, m, q);
+            extraspecialNormalizerSubgroup := ExtraspecialNormalizerInSU(2, m, q,
+                                                                         CM_OvergroupOption(opts));
             # Cf. Tables 3.5.B and 3.5.G in [KL90]
             if all then
                 numberOfConjugates := Gcd(n, q + 1);
@@ -1777,7 +1788,8 @@ function(n, q, opts...)
         if (m = 3 and q = 2) or m < 3 then
             continue;
         fi;
-        tensorInducedSubgroup := TensorInducedDecompositionStabilizerInSU(m, t, q);
+        tensorInducedSubgroup := TensorInducedDecompositionStabilizerInSU(m, t, q,
+                                                                          CM_OvergroupOption(opts));
         # Cf. Tables 3.5.B and 3.5.G in [KL90]
         if all then
             numberOfConjugates := Gcd(q + 1, m ^ (t - 1));
@@ -2602,6 +2614,50 @@ function(n, q, opts...)
     return result;
 end);
 
+# Return the intersections with SU(n, q) of the novelty maximal subgroups of
+# almost simple groups with socle PSU(n, q), in the classes opts.classes, as
+# in Magma's ClassicalMaximals; with an overgroup option, their normalisers
+# instead. They are the subgroups that the tables in Chapter 8 of [BHR13]
+# list as maximal only in extensions of PSU(n, q); for n >= 13, Table 3.5.H
+# of [KL90] has none in classes C1-C8.
+BindGlobal("NoveltiesSpecialUnitaryGroup",
+function(n, q, opts)
+    local overgroup, result;
+
+    overgroup := CM_OvergroupOption(opts);
+    result := [];
+
+    if 2 in opts.classes then
+        # Cf. Tables 8.5, 8.10 and 8.26 in [BHR13]
+        if n = 4 and q = 3 then
+            Add(result, SUNonDegenerateImprimitives(n, q, n, overgroup));
+            Add(result, SUIsotropicImprimitives(n, q, overgroup));
+        elif (n = 3 and q = 5) or (n = 6 and q = 2) then
+            Add(result, SUNonDegenerateImprimitives(n, q, n, overgroup));
+        fi;
+    fi;
+
+    if 3 in opts.classes then
+        # Cf. Tables 8.5 and 8.26 in [BHR13]
+        if (n = 3 and q = 5) or (n = 6 and q = 2) then
+            Add(result, GammaLMeetSU(n, q, 3, overgroup));
+        fi;
+    fi;
+
+    if 6 in opts.classes then
+        # Cf. Table 8.5 in [BHR13]
+        if n = 3 and q = 5 then
+            Add(result, ExtraspecialNormalizerInSU(3, 1, q, overgroup));
+        fi;
+    fi;
+
+    if 9 in opts.classes then
+        Append(result, C9SubgroupsSpecialUnitaryGroupGeneric(n, q, opts));
+    fi;
+
+    return result;
+end);
+
 InstallGlobalFunction(MaximalSubgroupClassRepsSpecialUnitaryGroup,
 function(n, q, opts...)
     local maximalSubgroups;
@@ -2621,8 +2677,8 @@ function(n, q, opts...)
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
     # classes implementing each option; special has no effect for SU
-    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [1..9],
-                                         general := [9], normaliser := [9]));
+    CM_CheckImplementedOptions(opts, rec(novelties := [1..9], special := [1..9],
+                                         general := [1..9], normaliser := [1..9]));
 
     if n < 3 then
         Error("<n> must be at least 3 in case 'U' since",
@@ -2630,6 +2686,10 @@ function(n, q, opts...)
     fi;
     if (n = 3 and q = 2) then
         Error("PSU(3, 2) is soluble");
+    fi;
+
+    if IsBound(opts.novelties) and opts.novelties then
+        return NoveltiesSpecialUnitaryGroup(n, q, opts);
     fi;
 
     maximalSubgroups := [];
@@ -2657,15 +2717,15 @@ function(n, q, opts...)
         # 6.3.10 in [BHR13].
         elif n = 4 and q <= 3 then
             if q = 3 then
-                Add(maximalSubgroups, SUNonDegenerateImprimitives(n, q, 2));
+                Add(maximalSubgroups, SUNonDegenerateImprimitives(n, q, 2, CM_OvergroupOption(opts)));
             else
                 # q = 2
-                Add(maximalSubgroups, SUNonDegenerateImprimitives(n, q, 4));
+                Add(maximalSubgroups, SUNonDegenerateImprimitives(n, q, 4, CM_OvergroupOption(opts)));
             fi;
         elif n = 6 and q = 2 then
             # Cf. Theorem 6.3.10 in [BHR13]
-            Add(maximalSubgroups, SUNonDegenerateImprimitives(n, q, 2));
-            Add(maximalSubgroups, SUIsotropicImprimitives(n, q));
+            Add(maximalSubgroups, SUNonDegenerateImprimitives(n, q, 2, CM_OvergroupOption(opts)));
+            Add(maximalSubgroups, SUIsotropicImprimitives(n, q, CM_OvergroupOption(opts)));
         fi;
     fi;
 

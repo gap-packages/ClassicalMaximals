@@ -717,9 +717,15 @@ function(r, m, q, overgroup...)
 end);
 
 # Construction as in Proposition 9.5 of [HR05]
+# With <overgroup> "general" (see CM_OvergroupArgument), return the
+# normaliser (q + 1) o R . Sp(2m, r) in GU(r ^ m, q) instead, where R is the
+# extraspecial or symplectic-type group with r ^ (2m) elements modulo its
+# centre; with "normaliser", its product with Z(GL(r ^ m, q ^ 2)), which
+# preserves no form.
 BindGlobal("ExtraspecialNormalizerInSU",
-function(r, m, q)
-    local F, result;
+function(r, m, q, overgroup...)
+    local F, result, U1, size, zeta;
+    overgroup := CM_OvergroupArgument(overgroup);
     if not r ^ m > 2 then
         ErrorNoReturn("<r> ^ <m> must be at least 3 in the unitary case");
     elif not (q + 1) mod r = 0 or (IsEvenInt(r) and not (q + 1) mod 4 = 0) then
@@ -728,10 +734,24 @@ function(r, m, q)
     fi;
 
     F := GF(q ^ 2);
+    zeta := PrimitiveRoot(F);
     if IsOddInt(r) then 
         result := OddExtraspecialNormalizerInSL(r, m, q ^ 2, "U");
+        U1 := OddExtraspecialNormalizerInGL(r, m, q ^ 2, "U").listOfUi[1];
+        size := SizeSp(2 * m, r);
     else
         result := SymplecticTypeNormalizerInSL(m, q ^ 2, "U");
+        U1 := SymplecticTypeNormalizerInGL(m, q ^ 2, "U").listOfUi[1];
+        size := SizeSp(2 * m, 2);
+    fi;
+
+    if overgroup in ["general", "normaliser"] then
+        # U1 preserves I_d; with Z(GU(r ^ m, q)) it covers the determinants
+        # that the result lacks, such as for r ^ m = 3, q = 2, 5 mod 9
+        size := (q + 1) * r ^ (2 * m) * size;
+        result := MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                       [U1, zeta ^ (q - 1) * IdentityMat(r ^ m, F)]),
+                                      size);
     fi;
     
     # This group now preserves the unitary form given by the identity matrix
@@ -740,6 +760,11 @@ function(r, m, q)
     # Antidiag(1, ..., 1). 
     result := CM_ConjugateToGAPUnitaryForm(result, IdentityMat(r ^ m, F), F);
 
+    if overgroup = "normaliser" then
+        return MatrixGroupWithSize(F, Concatenation(GeneratorsOfGroup(result),
+                                                    [zeta * IdentityMat(r ^ m, F)]),
+                                   size * (q - 1));
+    fi;
     return result;
 end);
 
