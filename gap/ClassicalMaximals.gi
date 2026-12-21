@@ -1302,6 +1302,57 @@ function(n, q, opts...)
     return result;
 end);
 
+# Return the intersections with SL(n, q) of the novelty maximal subgroups of
+# almost simple groups with socle PSL(n, q), in the classes opts.classes, as
+# in Magma's ClassicalMaximals; with an overgroup option, their normalisers
+# instead. They are the subgroups that the tables in Chapter 8 of [BHR13]
+# list as maximal only in extensions of PSL(n, q).
+BindGlobal("NoveltiesSpecialLinearGroup",
+function(n, q, opts)
+    local overgroup, e, result, k;
+
+    overgroup := CM_OvergroupOption(opts);
+    e := PrimePowersInt(q)[2];
+    result := [];
+
+    if 1 in opts.classes then
+        # the graph automorphism swaps the stabilizers of a k-space and of an
+        # (n - k)-space
+        for k in [1..QuoInt(n - 1, 2)] do
+            Add(result, SLStabilizerOfIncidentSubspaces(n, q, k, overgroup));
+            Add(result, SLStabilizerOfComplementarySubspaces(n, q, k, overgroup));
+        od;
+    fi;
+
+    if 2 in opts.classes then
+        if n = 2 and q in [7, 9, 11] then
+            Add(result, ImprimitivesMeetSL(2, q, 2, overgroup));
+        elif n = 4 and q = 3 then
+            Add(result, ImprimitivesMeetSL(4, q, 2, overgroup));
+        elif n = 4 and q = 5 then
+            Add(result, ImprimitivesMeetSL(4, q, 4, overgroup));
+        fi;
+    fi;
+
+    if 3 in opts.classes then
+        if (n = 2 and q in [7, 9]) or (n = 3 and q = 4) then
+            Add(result, GammaLMeetSL(n, q, n, overgroup));
+        fi;
+    fi;
+
+    if 6 in opts.classes then
+        if n = 2 and e = 1 and q mod 40 in [11, 19, 21, 29] then
+            Add(result, ExtraspecialNormalizerInSL(2, 1, q, overgroup));
+        fi;
+    fi;
+
+    if 9 in opts.classes then
+        Append(result, C9SubgroupsSpecialLinearGroupGeneric(n, q, opts));
+    fi;
+
+    return result;
+end);
+
 InstallGlobalFunction(MaximalSubgroupClassRepsSpecialLinearGroup,
 function(n, q, opts...)
     local maximalSubgroups, factorisation, p, e;
@@ -1321,13 +1372,17 @@ function(n, q, opts...)
         ErrorNoReturn("<classes> must be a subset of [1..9]");
     fi;
     # classes implementing each option; special has no effect for SL
-    CM_CheckImplementedOptions(opts, rec(novelties := [9], special := [1..9],
+    CM_CheckImplementedOptions(opts, rec(novelties := [1..9], special := [1..9],
                                          general := [1..9], normaliser := [1..9]));
 
     maximalSubgroups := [];
 
     if (n = 2 and q <= 3) then
         Error("SL(2, 2) and SL(2, 3) are soluble");
+    fi;
+
+    if IsBound(opts.novelties) and opts.novelties then
+        return NoveltiesSpecialLinearGroup(n, q, opts);
     fi;
  
     factorisation := PrimePowersInt(q);

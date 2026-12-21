@@ -16,6 +16,23 @@ gap> TestSLStabilizerOfSubspace(4, 3, 2);
 gap> TestSLStabilizerOfSubspace(3, 8, 2);
 gap> TestSLStabilizerOfSubspace(2, 7, 1);
 
+# novelties under the graph automorphism
+gap> TestSLNovelty := function(construction, n, q, k)
+>   local G;
+>   G := construction(n, q, k);
+>   CheckIsSubsetSL(n, q, G);
+>   CheckSize(G);
+>   CheckOvergroupConstruction("L", n, q, "general", G, construction(n, q, k, "general"));
+> end;;
+gap> TestSLNovelty(SLStabilizerOfIncidentSubspaces, 3, 4, 1);
+gap> TestSLNovelty(SLStabilizerOfIncidentSubspaces, 5, 3, 2);
+gap> TestSLNovelty(SLStabilizerOfComplementarySubspaces, 4, 7, 1);
+gap> TestSLNovelty(SLStabilizerOfComplementarySubspaces, 5, 2, 2);
+gap> SLStabilizerOfIncidentSubspaces(4, 3, 2);
+Error, <k> must be less than <n> / 2
+gap> SLStabilizerOfComplementarySubspaces(4, 3, 2);
+Error, <k> must be less than <n> / 2
+
 #
 gap> TestSUStabilizerOfIsotropicSubspace := function(n, q, k)
 >   local G;
