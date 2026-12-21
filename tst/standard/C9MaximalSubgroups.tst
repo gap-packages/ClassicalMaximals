@@ -267,7 +267,7 @@ gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,11, rec(novelties:=true, all:=f
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,19, rec(novelties:=true, all:=false));
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,2, rec(novelties:=true, all:=false));
 
-# L2(11) < M12.2 < SO-(10, 2)
+# L2(11).2 < M12.2 < SO-(10, 2)
 gap> List(C9SubgroupsOrthogonalGroupGeneric(-1,10,2, rec(novelties:=true, all:=false)), Size);
 [ 95040 ]
 gap> TestC9SubgroupsOrthogonalGroupGeneric(-1,10,13, rec(all:=false));
