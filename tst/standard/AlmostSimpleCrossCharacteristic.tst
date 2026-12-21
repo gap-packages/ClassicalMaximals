@@ -30,8 +30,8 @@ gap> LR := ReadAsFunction(Filename(CM_c9lib, "6l34d6.g"))();;
 gap> TestModularReductionOfIntegralLattice(LR, 19, 1);;  # "linear", ox > 1
 gap> LR := ReadAsFunction(Filename(CM_c9lib, "4al34d8.g"))();;
 gap> TestModularReductionOfIntegralLattice(LR, 17^2, 2);;  # "linear", RootsOfUPol not empty
-gap> LR := ReadAsFunction(Filename(CM_c9lib, "3a6d9.g"))();;
-gap> TestModularReductionOfIntegralLattice(LR, 7, 1, rec(general:=true));;  # "linear", v * I_d has det 1
+gap> LR := ReadAsFunction(Filename(CM_c9lib, "4al34d8.g"))();;
+gap> TestModularReductionOfIntegralLattice(LR, 41, 2, rec(general:=true));;  # "linear", v * I_d has det 1
 gap> LR := ReadAsFunction(Filename(CM_c9lib, "4al34d8.g"))();;
 gap> TestModularReductionOfIntegralLattice(LR, 29, 2, rec(general:=true));;  # "linear", if general and not got
 gap> LR := ReadAsFunction(Filename(CM_c9lib, "3a6d3.g"))();;
