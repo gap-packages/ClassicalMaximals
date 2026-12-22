@@ -3698,6 +3698,8 @@ function(epsilon, n, q, opts...)
             fi;
             # This case is nonmaximal according to Proposition 2.3.6 (x) in [BHR13]
             if q = 3 and m = 3 then continue; fi;
+            # Not maximal as it lies in 2.Omega+(8, 2)
+            if m = 1 and n = 8 and q mod 8 in [3, 5] then continue; fi;
             if IsEvenInt(t) then
                 if squareDiscriminant then
                     G := OmegaNonDegenerateImprimitives(epsilon, n, q, 0, t);
@@ -3710,13 +3712,9 @@ function(epsilon, n, q, opts...)
                     # them in two.
                     if not all then
                         Add(result, G);
-                    elif m = 1 then
-                        if q mod 8 in [1, 7] then
-                            Append(result, ConjugatesBySubsetsOfGenerators(G, [SOMinusOmega(epsilon, n, q),
-                                                                               NormGOMinusGO(epsilon, n, q)]));
-                        elif n <> 8 then  # in O_8(2) if n = 8
-                            Append(result, ConjugatesBySubsetsOfGenerators(G, [NormGOMinusGO(epsilon, n, q)]));
-                        fi;
+                    elif m = 1 and q mod 8 in [1, 7] then
+                        Append(result, ConjugatesBySubsetsOfGenerators(G, [SOMinusOmega(epsilon, n, q),
+                                                                           NormGOMinusGO(epsilon, n, q)]));
                     else
                         Append(result, ConjugatesBySubsetsOfGenerators(G, [NormGOMinusGO(epsilon, n, q)]));
                     fi;
