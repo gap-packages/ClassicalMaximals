@@ -1,14 +1,43 @@
 This file describes changes in the ClassicalMaximals package.
 
-## Unreleased
+## 1.4 (2026-12-24)
 
+  - Remove C9 subgroups that are not maximal: 3.A6.2_3 of SL(9, p)
+    and SU(9, p), e.g. in SL(9, 7) and SU(9, 17); 6.A7 of SU(12, 5);
+    and L2(11) of Omega-(10, 7) (#224, #229)
+  - Add missing C9 subgroups: Sp(4, q) of Sp(12, q) for q = 5^e,
+    e > 1, e.g. in Sp(12, 25); L3(3).2 of Omega+(12, p) for some p,
+    e.g. p = 107; and three of the six classes 2.L2(13).2 of
+    Sp(12, p^3) if p^3 = 1 or 27 mod 28, e.g. in Sp(12, 27) (#222,
+    #223, #225)
   - Fix the C2 subgroups of SU(n, 2) for even n >= 8: the non-maximal
     GU(2, 2) wr S(n/2) was listed in place of GU(n/2, 2) wr S(2), e.g.
     a subgroup of order 839808 instead of 4031078400 in SU(8, 2)
-  - Fix the stored orders of two C9 subgroups of SU(n, q), which were
-    too small: (3.)L3(q^2).2 in SU(9, q) by a factor 3 if q = 8 mod 9,
-    e.g. in SU(9, 8), and 2.M22 in SU(10, q) by a factor 5 if 5
-    divides q + 1, e.g. in SU(10, 19)
+    (#214)
+  - With `all := false`, no longer return the non-maximal C2 subgroup
+    of type O(1, q) wr S(8) of Omega+(8, q) for primes q = 3 or 5
+    mod 8; with `all := true` it was already omitted (#236)
+  - Fix the stored orders of three C9 subgroups: (3.)L3(q^2).2 in
+    SU(9, q) was too small by a factor 3 if q = 8 mod 9, e.g. in
+    SU(9, 8); 2.M22 in SU(10, q) by a factor 5 if 5 divides q + 1,
+    e.g. in SU(10, 19); and 2.L2(13) in Sp(12, p^3) was too large by
+    a factor 2 unless p^3 = 1 or 27 mod 28, e.g. in Sp(12, 125)
+    (#214, #225)
+  - The options `novelties`, `special`, `general` and `normaliser`
+    are implemented only for class C9; using them with other classes
+    is now an error, instead of returning the ordinary maximal
+    subgroups (#215)
+  - Fix the option `novelties` for class C9: L2(11) of Omega-(10, 2)
+    is not a novelty, nor is L3(3) of Omega+(12, p) if L3(3).2 is
+    maximal; and for Sp(6, 9), one class of 2.L2(7) was listed twice
+    and the other not at all (#223, #226, #231)
+  - Fix the option `normaliser` for class C9: for SL(n, q), the stored
+    orders were those of the subgroups of SL(n, q), e.g. 168 instead
+    of 1680 for L2(7) in SL(3, 11); 2.A7 in Sp(6, 9) lacked the
+    scalars; and L2(q^3).3 in Sp(8, q) did not preserve the standard
+    form up to scalars, e.g. for q = 5 (#226, #227)
+  - The manual lists an erratum for Proposition 4.9.37 and Table 8.81
+    of [BHR13] (#228)
 
 ## 1.3 (2026-12-10)
 
