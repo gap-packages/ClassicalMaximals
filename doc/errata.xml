@@ -2,7 +2,8 @@
 <Heading>Errata to the literature</Heading>
 
 While implementing the constructions of <Cite Key="HR05"/> and
-<Cite Key="HR10"/>, we noticed a few misprints and small omissions.
+<Cite Key="HR10"/> and the tables of <Cite Key="BHR13"/>, we noticed a
+few misprints and small omissions.
 We list them here, together with the corrections used in
 &ClassicalMaximals;, in the hope that they are useful to other readers.
 None of them affects the overall approach of these papers.
@@ -130,6 +131,45 @@ These remarks concern <Cite Key="HR10"/>.
   <M>S^{\varepsilon_1}_k \oplus S^{\varepsilon_2}_{d-k}</M>, as for
   <M>H_5</M>, rather than
   <M>S^\varepsilon_k \oplus S^\varepsilon_{d-k}</M>.
+</Item>
+</List>
+</Section>
+
+<Section Label="Errata:BHR13">
+<Heading>The maximal subgroups of the low-dimensional finite classical groups</Heading>
+
+These remarks concern <Cite Key="BHR13"/>.
+
+<List>
+<Mark>Proposition 4.9.37 and Table 8.81</Mark>
+<Item>
+  Let <M>q = p^3</M> with <M>p \equiv \pm 2, \pm 3 \pmod 7</M> and
+  <M>p \neq 2</M>. As the proof shows, <M>G = 2^{\cdot}L_2(13)</M>
+  extends to <M>2^{\cdot}L_2(13).2</M> in <M>{\rm Sp}_{12}(q)</M> if
+  and only if <M>q \equiv \pm 1 \pmod{28}</M>, but the statement draws
+  this conclusion only for <M>q = p</M>. For <M>q = p^3</M> both cases
+  occur, for example <M>q = 27</M> and <M>q = 125</M>.
+  <P/>
+  The outer automorphism of <M>G</M> stabilises each of the three
+  <M>12</M>-dimensional representations, so it is induced by some
+  <M>g \in {\rm GL}_{12}(q)</M>. As <M>G</M> is absolutely irreducible,
+  <M>g</M> is unique up to <M>G</M> and scalars, and the symplectic form
+  is unique up to scalars, so <M>g</M> is a similarity. Multiplying
+  <M>g</M> by <M>\lambda</M> multiplies its multiplier by
+  <M>\lambda^2</M>, so only the square class of the multiplier matters.
+  <P/>
+  If the multiplier is a square, that is, if
+  <M>q \equiv \pm 1 \pmod{28}</M>, then <M>g</M> can be chosen in
+  <M>{\rm Sp}_{12}(q)</M>, so <M>S = G.2</M>. Every element of
+  <M>{\rm CSp}_{12}(q)</M> normalising <M>G</M> then has square
+  multiplier, so <M>\delta</M> does not stabilise the class of <M>G</M>
+  and each representation gives two classes. As <M>\phi</M> permutes
+  the three representations, the row of Table 8.81 should read
+  <M>2^{\cdot}L_2(13).2</M>, <M>c = 6</M>, Stab <M>1</M>.
+  <P/>
+  Otherwise <M>g</M> itself shows that <M>\delta</M> stabilises the
+  class of <M>G</M>, and the statement and the printed row
+  (<M>c = 3</M>, Stab <M>\langle \delta \rangle</M>) are right.
 </Item>
 </List>
 </Section>
