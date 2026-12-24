@@ -1169,7 +1169,7 @@ gap> NrCheckedMaximals("O+", 48, 3, rec( classes := [4], all := false ));
 gap> NrCheckedMaximals("O+", 80, 3, rec( classes := [4], all := false));
 11
 
-# GO(1, q) wr S(8) lies in 2.Omega+(8, 2) if q = +-3 mod 8
+# The C2 group of type GO(1, q) wr S(8) lies in 2.Omega+(8, 2) if q = +-3 mod 8
 gap> List([3, 5, 11], q -> NrCheckedMaximals("O+", 8, q, rec( classes := [2], all := false )));
 [ 2, 4, 5 ]
 

@@ -3698,7 +3698,8 @@ function(epsilon, n, q, opts...)
             fi;
             # This case is nonmaximal according to Proposition 2.3.6 (x) in [BHR13]
             if q = 3 and m = 3 then continue; fi;
-            # Not maximal as it lies in 2.Omega+(8, 2)
+            # This case is a novelty according to Table 8.50 in [BHR13]; it lies
+            # in 2.Omega+(8, 2)
             if m = 1 and n = 8 and q mod 8 in [3, 5] then continue; fi;
             if IsEvenInt(t) then
                 if squareDiscriminant then
