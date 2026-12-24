@@ -1137,7 +1137,7 @@ gap> NrCheckedMaximals("O", 7, 3, rec( all := false ));
 gap> NrCheckedMaximals("O+", 8, 2, rec( all := false ));
 9
 gap> NrCheckedMaximals("O+", 8, 5, rec( all := false ));
-17
+16
 gap> NrCheckedMaximals("O+", 8, 8, rec( all := false ));
 14
 gap> NrCheckedMaximals("O", 9, 9, rec( all := false ));
@@ -1168,6 +1168,10 @@ gap> NrCheckedMaximals("O+", 48, 3, rec( classes := [4], all := false ));
 10
 gap> NrCheckedMaximals("O+", 80, 3, rec( classes := [4], all := false));
 11
+
+# The C2 group of type GO(1, q) wr S(8) lies in 2.Omega+(8, 2) if q = +-3 mod 8
+gap> List([3, 5, 11], q -> NrCheckedMaximals("O+", 8, q, rec( classes := [2], all := false )));
+[ 2, 4, 5 ]
 
 #
 # Classes of maximal subgroups of Omega(n, q) are pairwise non-conjugate, and
